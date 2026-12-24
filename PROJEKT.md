@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 24.12.2026, Grundgerüst liegt im lokalen Ordner samt Git-Historie, noch nicht gepusht. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 24.12.2026, Grundgerüst ist gepusht, der erste Testlauf auf GitHub ist grün. Noch kein Release. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -38,11 +38,11 @@ Besonders interessant sind Planetenkonstellationen weit außerhalb der Jahre 120
 - Datumswahl mit v. Chr./n. Chr., Schritte um Tag und Jahr, Abspielen mit fünf Tempi, Tabelle mit den Zahlen, Datum in der Adresse (`#datum=-1952-2-27`, astronomische Jahre)
 - Die Bahnlinien sind momentane Keplerbahnen und dienen nur der Zeichnung. Die Orte kommen immer aus dem Rechenkern.
 
-Geprüft: Tests in Node 22 und die Seite in Chromium. Nicht geprüft: Actions auf GitHub, Safari, Firefox, Webhosting.
+Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in den Actions. Nicht geprüft: Release-Ablauf, Safari, Firefox, Webhosting.
 
 ## Offen
 
-- Ersten Stand pushen und die Actions-Läufe ansehen
+- Release 0.1.0 anlegen und dabei den Release-Ablauf zum ersten Mal erproben
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Prüfen, ob das Webhosting `.mjs` als `text/javascript` und `.wasm` als `application/wasm` ausliefert. Die passende `.htaccess` liegt schon in `web/`.
 - Test in Safari und Firefox
@@ -51,7 +51,7 @@ Geprüft: Tests in Node 22 und die Seite in Chromium. Nicht geprüft: Actions au
 
 - Die Claude-App ist für `effzett` installiert, das Repository `astro` ist freigegeben.
 - Aus der Shell im verbundenen Ordner gehen `clone` und `fetch`, aber **kein `push`** (403, gesperrt).
-- Aus der Cloud-Umgebung von Claude geht `push` (nur mit `--dry-run` geprüft). Das Repository dort vorher mit Schreibzugriff anhängen.
+- Aus der Cloud-Umgebung von Claude geht `push`, und die Actions-Logs sind lesbar. Das Repository dort vorher mit Schreibzugriff anhängen.
 - Weg, bei dem der lokale Ordner die Quelle bleibt: lokal committen, die Commits mit `git bundle` in die Cloud-Umgebung holen und von dort unverändert pushen, danach lokal `git fetch`. Die Commit-Hashes bleiben dabei gleich. In der Cloud wird nichts bearbeitet.
 - Alternative: selbst im Terminal pushen.
 - `Makefile` und `.github/workflows/*` sind für Claude im verbundenen Ordner geschützt und lassen sich dort nicht schreiben. Änderungen daran spielt der Betreiber selbst ein.
@@ -146,4 +146,4 @@ Ergebnisse, die eine Suche wiederfinden muss:
 
 ## Nächster Schritt
 
-Ersten Stand pushen und die Actions prüfen. Danach Punkt 2 des ersten Umfangs: die Suche nach engen Konstellationen.
+Seite in Safari und Firefox ansehen, dann Release 0.1.0. Danach Punkt 2 des ersten Umfangs: die Suche nach engen Konstellationen.
