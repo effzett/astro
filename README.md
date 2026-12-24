@@ -17,8 +17,10 @@ make test
 ## Auf die Website bringen
 
 1. `make release VERSION=0.1.0` testet lokal, setzt die Version und schiebt den Tag zu GitHub. Dort laufen die Tests noch einmal, danach entsteht das Release mit `astro-0.1.0.zip`.
-2. Den Ordner `astro/` aus dem ZIP auf den Webserver legen.
-3. Einmalig die Dateien aus `daten/ephe/` nach `astro/ephe/` legen. Sie gehören nicht zum ZIP und bleiben bei neuen Versionen liegen. Ohne sie funktionieren die Jahre 1200 bis 2400.
+2. ZIP und `SHA256SUMS` aus dem Release laden und die Prüfsumme vergleichen.
+3. Den Inhalt des Ordners `astro/` aus dem ZIP nach `/astro/` auf den Webserver legen, auch die versteckte Datei `.htaccess`. Der Ordner `/astro/ephe/` bleibt dabei erhalten.
+4. Einmalig die 49 Dateien aus `daten/ephe/` nach `/astro/ephe/` legen. Sie gehören nicht zum ZIP. Ohne sie funktionieren nur die Jahre 1200 bis 2400.
+5. Prüfen: `.mjs` kommt als `text/javascript`, `.wasm` als `application/wasm`; oben rechts steht die neue Version; `/astro/#datum=-1952-2-27` zeigt den 27. Februar 1953 v. Chr.
 
 ## Aufbau
 

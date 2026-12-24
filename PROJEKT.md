@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 24.12.2026, Grundgerüst ist gepusht, der erste Testlauf auf GitHub ist grün. Noch kein Release. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 24.12.2026, Version 0.1.0 ist die erste Veröffentlichung. Der Einbau in die Website steht noch aus. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -40,9 +40,9 @@ Besonders interessant sind Planetenkonstellationen weit außerhalb der Jahre 120
 - Version oben rechts: im Paket `Version 0.1.0 (Commit)`, in der Vorschau `Entwicklung (Commit)`, bei offenen Änderungen mit Hinweis
 - Die Bahnlinien sind momentane Keplerbahnen und dienen nur der Zeichnung. Die Orte kommen immer aus dem Rechenkern.
 
-Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in den Actions. Nicht geprüft: Release-Ablauf, Safari, Firefox, Webhosting.
+Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in den Actions. Nicht geprüft: Safari, Firefox, Webhosting.
 
-## Vorschlag zur Navigation (noch nicht bestätigt)
+## Navigation (angenommen 25.12.2026)
 
 - Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“.
 - Treffer einer Suche verlinken auf den Planetenstand mit passendem Datum und passender Auswahl.
@@ -50,7 +50,7 @@ Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in d
 
 ## Offen
 
-- Release 0.1.0 anlegen und dabei den Release-Ablauf zum ersten Mal erproben
+- Einbau unter `zenmeister.de/astro/` nach der Anleitung in `README.md`
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Prüfen, ob das Webhosting `.mjs` als `text/javascript` und `.wasm` als `application/wasm` ausliefert. Die passende `.htaccess` liegt schon in `web/`.
 - Test in Safari und Firefox
@@ -154,4 +154,4 @@ Ergebnisse, die eine Suche wiederfinden muss:
 
 ## Nächster Schritt
 
-Seite in Safari und Firefox ansehen, dann Release 0.1.0. Danach Punkt 2 des ersten Umfangs: die Suche nach engen Konstellationen.
+Eingebaute Seite live ansehen, auch in Safari und Firefox. Danach Punkt 2 des ersten Umfangs: die Suche nach engen Konstellationen.
