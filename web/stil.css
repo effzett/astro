@@ -1,0 +1,72 @@
+/* Farben eines gedruckten Himmelsatlas: kühles Papier, Preußischblau, Ocker */
+:root {
+  --papier: #e3ebee; --feld: #f1f6f7; --tinte: #12324a; --leise: #48657a; --linie: #9db3c0;
+  --ocker: #e2a400; --warnung: #a3301c;
+  font: 16px/1.5 "Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif;
+  color: var(--tinte); background: var(--papier);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --papier: #10283a; --feld: #17354b; --tinte: #dfe9ee; --leise: #a3b9c6; --linie: #47667b; --ocker: #f0b92b; --warnung: #ffa08c; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  max-width: 1240px; margin: 0 auto; padding: 28px 24px;
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 40px;
+  grid-template-areas: "bild kopf" "bild seite" "band band" "fuss fuss"; grid-template-rows: auto 1fr;
+}
+header { grid-area: kopf; }
+.sonne-bild { grid-area: bild; }
+.seite { grid-area: seite; }
+.band-bild { grid-area: band; }
+footer { grid-area: fuss; border-top: 1px solid var(--linie); padding-top: 12px; font-size: 14px; color: var(--leise); }
+footer p { margin: 0 0 4px; }
+h1 { margin: 0; font-size: 18px; font-weight: 500; color: var(--leise); }
+.datum { margin: 2px 0 0; font-size: clamp(27px, 3.3vw, 42px); line-height: 1.15; font-weight: 600; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+.leise { margin: 4px 0 0; min-height: 1.5em; font-size: 14px; color: var(--leise); font-variant-numeric: tabular-nums; }
+figure { margin: 0; }
+figcaption { margin-top: 8px; font-size: 14px; color: var(--leise); max-width: 75ch; }
+a { color: inherit; text-underline-offset: 3px; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset:disabled { opacity: .5; }
+form, .reihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 12px; }
+label { display: grid; font-size: 13px; color: var(--leise); }
+input, select, button { font: inherit; font-size: 16px; height: 40px; padding: 0 10px; color: var(--tinte); background: var(--feld); border: 1px solid var(--linie); border-radius: 3px; }
+#tag { width: 64px; } #jahr { width: 92px; }
+button { cursor: pointer; }
+button[type=submit], #abspielen { background: var(--tinte); color: var(--papier); border-color: var(--tinte); }
+#abspielen { width: 112px; }
+:focus-visible { outline: 3px solid var(--ocker); outline-offset: 2px; }
+.meldung { margin: 0 0 8px; color: var(--warnung); font-weight: 600; }
+.meldung:empty { display: none; }
+.tabelle { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 3px 0 3px 10px; text-align: right; font-weight: 400; }
+tbody th { text-align: left; padding-left: 0; font-weight: 600; }
+thead { color: var(--leise); }
+tbody tr { border-top: 1px solid var(--linie); }
+.beispiele { font-size: 14px; }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+svg { display: block; width: 100%; font-size: 13px; }
+#draufsicht { aspect-ratio: 1; }
+svg text { fill: var(--tinte); dominant-baseline: central; }
+.name { font-weight: 600; paint-order: stroke; stroke: var(--papier); stroke-width: 3px; stroke-linejoin: round; }
+svg .grad { fill: var(--leise); font-size: 12px; }
+#draufsicht .grad { text-anchor: middle; }
+.skala, .bahn, .ekliptik, .faden, .ring { fill: none; stroke: var(--linie); }
+.bahn { stroke: var(--leise); }
+.unten { stroke-dasharray: 3 4; }
+.ekliptik { stroke: var(--ocker); stroke-width: 1.5; }
+.faden { stroke: var(--leise); stroke-width: .75; }
+.feld { fill: var(--feld); }
+.koerper, .ring { stroke: var(--tinte); }
+.richtung { stroke: var(--tinte); stroke-width: 1; }
+.sonne { fill: var(--ocker); } .mond { fill: #dfe4e7; } .merkur { fill: #8f9296; } .venus { fill: #f0d68c; }
+.erde { fill: #2f7fb8; } .mars { fill: #c4472d; } .jupiter { fill: #cf9865; } .saturn { fill: #d3bb74; }
+.uranus { fill: #7cc4c4; } .neptun { fill: #4566b5; }
+
+@media (max-width: 860px) {
+  main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kopf" "bild" "seite" "band" "fuss"; grid-template-rows: none; padding: 18px 14px; }
+}

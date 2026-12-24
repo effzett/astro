@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Planeten in der Ekliptik</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Planeten in der Ekliptik</h1>
+    <p id="datum" class="datum">Rechenkern wird geladen</p>
+    <p id="angaben" class="leise"></p>
+  </header>
+
+  <figure class="sonne-bild">
+    <svg id="draufsicht" role="img" aria-label="Sonnensystem von oben auf die Ekliptik gesehen; Zahlen in der Tabelle"></svg>
+    <figcaption>Blick von Norden auf die Ebene der Ekliptik, die Sonne in der Mitte. Gestrichelt liegt die Bahn südlich der Ebene. Die Größe der Scheiben ist nicht maßstäblich.</figcaption>
+  </figure>
+
+  <div class="seite">
+    <fieldset id="bedienung" disabled>
+      <legend class="nur-vorlesen">Datum und Darstellung</legend>
+      <form id="wahl">
+        <label>Tag <input id="tag" type="number" min="1" max="31" required></label>
+        <label>Monat <select id="monat"></select></label>
+        <label>Jahr <input id="jahr" type="number" min="0" max="17000" required></label>
+        <label>Zählung <select id="aera"><option value="n">n. Chr.</option><option value="v">v. Chr.</option></select></label>
+        <button type="submit">Anzeigen</button>
+      </form>
+      <div class="reihe" role="group" aria-label="Schrittweise">
+        <button type="button" data-jahre="-1">− 1 Jahr</button>
+        <button type="button" data-tage="-1">− 1 Tag</button>
+        <button type="button" id="heute">Heute</button>
+        <button type="button" data-tage="1">+ 1 Tag</button>
+        <button type="button" data-jahre="1">+ 1 Jahr</button>
+      </div>
+      <div class="reihe">
+        <button type="button" id="abspielen">Abspielen</button>
+        <label>Tempo <select id="tempo">
+          <option value="10">10 Tage je Sekunde</option>
+          <option value="50" selected>50 Tage je Sekunde</option>
+          <option value="365.25">1 Jahr je Sekunde</option>
+          <option value="3652.5">10 Jahre je Sekunde</option>
+          <option value="-50">50 Tage je Sekunde zurück</option>
+        </select></label>
+        <label>Abstände <select id="massstab">
+          <option value="gestaucht">gestaucht, alle Planeten</option>
+          <option value="echt">maßstäblich bis Neptun</option>
+          <option value="innen">maßstäblich bis Mars</option>
+        </select></label>
+      </div>
+    </fieldset>
+    <p id="meldung" class="meldung" role="alert"></p>
+    <div class="tabelle">
+      <table>
+        <thead>
+          <tr><td></td><th colspan="2" scope="colgroup">von der Erde aus</th><th colspan="2" scope="colgroup">von der Sonne aus</th></tr>
+          <tr><td></td><th scope="col">Länge</th><th scope="col">Breite</th><th scope="col">Länge</th><th scope="col">Abstand (AE)</th></tr>
+        </thead>
+        <tbody id="tabelle"></tbody>
+      </table>
+    </div>
+    <p class="beispiele">Sehenswert:
+      <a href="#datum=-1952-2-27">engste Gruppe der fünf hellen Planeten, 1953 v. Chr.</a>,
+      <a href="#datum=-6-5-29">Jupiter bei Saturn, 7 v. Chr.</a>,
+      <a href="#datum=2080-3-15">Jupiter bei Saturn, 2080</a>
+    </p>
+  </div>
+
+  <figure class="band-bild">
+    <svg id="band" role="img" aria-label="Band entlang der Ekliptik mit Sonne, Mond und Planeten von der Erde aus gesehen; Zahlen in der Tabelle"></svg>
+    <figcaption>Dieselben Planeten von der Erde aus gesehen, 10° nördlich und südlich der Ekliptik. Osten liegt links, wie am Himmel der Nordhalbkugel.</figcaption>
+  </figure>
+
+  <footer>
+    <p>Alle Stände für 0 Uhr Terrestrische Zeit. Längen zählen vom Frühlingspunkt des jeweiligen Datums. Gerechnet wird in diesem Browser mit der Swiss Ephemeris, ohne Gewähr.</p>
+    <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>. Version <span id="version"></span></p>
+  </footer>
+</main>
+<noscript>Diese Seite rechnet im Browser und braucht dafür JavaScript.</noscript>
+</body>
+</html>
