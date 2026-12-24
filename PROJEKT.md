@@ -35,10 +35,18 @@ Besonders interessant sind Planetenkonstellationen weit außerhalb der Jahre 120
 
 - Draufsicht auf die Ekliptik mit Bahnen; der Teil südlich der Ekliptik ist gestrichelt. Abstände gestaucht (Wurzel), maßstäblich bis Neptun oder maßstäblich bis Mars.
 - Band ±10° um die Ekliptik, von der Erde aus gesehen
-- Datumswahl mit v. Chr./n. Chr., Schritte um Tag und Jahr, Abspielen mit fünf Tempi, Tabelle mit den Zahlen, Datum in der Adresse (`#datum=-1952-2-27`, astronomische Jahre)
+- Datumswahl mit v. Chr./n. Chr., Schritte um Tag und Jahr, Abspielen mit acht Tempi ab 1 Tag je Sekunde, Datum in der Adresse (`#datum=-1952-2-27`, astronomische Jahre)
+- Tabelle mit den Zahlen; Häkchen darin bestimmen, welche Himmelskörper in beiden Bildern erscheinen. Die Auswahl steht in der Adresse (`&ohne=mond,uranus`), im Browser wird nichts gespeichert.
+- Version oben rechts: im Paket `Version 0.1.0 (Commit)`, in der Vorschau `Entwicklung (Commit)`, bei offenen Änderungen mit Hinweis
 - Die Bahnlinien sind momentane Keplerbahnen und dienen nur der Zeichnung. Die Orte kommen immer aus dem Rechenkern.
 
 Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in den Actions. Nicht geprüft: Release-Ablauf, Safari, Firefox, Webhosting.
+
+## Vorschlag zur Navigation (noch nicht bestätigt)
+
+- Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“.
+- Treffer einer Suche verlinken auf den Planetenstand mit passendem Datum und passender Auswahl.
+- Die Leiste kommt zusammen mit der zweiten Funktion.
 
 ## Offen
 

@@ -12,7 +12,7 @@
 <body>
 <main>
   <header>
-    <h1>Planeten in der Ekliptik</h1>
+    <div class="titel"><h1>Planeten in der Ekliptik</h1><p id="version" class="version"></p></div>
     <p id="datum" class="datum">Rechenkern wird geladen</p>
     <p id="angaben" class="leise"></p>
   </header>
@@ -42,6 +42,9 @@
       <div class="reihe">
         <button type="button" id="abspielen">Abspielen</button>
         <label>Tempo <select id="tempo">
+          <option value="1">1 Tag je Sekunde</option>
+          <option value="2">2 Tage je Sekunde</option>
+          <option value="5">5 Tage je Sekunde</option>
           <option value="10">10 Tage je Sekunde</option>
           <option value="50" selected>50 Tage je Sekunde</option>
           <option value="365.25">1 Jahr je Sekunde</option>
@@ -58,9 +61,10 @@
     <p id="meldung" class="meldung" role="alert"></p>
     <div class="tabelle">
       <table>
+        <caption>Angehakte Himmelskörper erscheinen in beiden Bildern.</caption>
         <thead>
           <tr><td></td><th colspan="2" scope="colgroup">von der Erde aus</th><th colspan="2" scope="colgroup">von der Sonne aus</th></tr>
-          <tr><td></td><th scope="col">Länge</th><th scope="col">Breite</th><th scope="col">Länge</th><th scope="col">Abstand (AE)</th></tr>
+          <tr><th scope="col"><label><input type="checkbox" id="alle" checked>alle</label></th><th scope="col">Länge</th><th scope="col">Breite</th><th scope="col">Länge</th><th scope="col">Abstand (AE)</th></tr>
         </thead>
         <tbody id="tabelle"></tbody>
       </table>
@@ -79,7 +83,7 @@
 
   <footer>
     <p>Alle Stände für 0 Uhr Terrestrische Zeit. Längen zählen vom Frühlingspunkt des jeweiligen Datums. Gerechnet wird in diesem Browser mit der Swiss Ephemeris, ohne Gewähr.</p>
-    <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>. Version <span id="version"></span></p>
+    <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>.</p>
   </footer>
 </main>
 <noscript>Diese Seite rechnet im Browser und braucht dafür JavaScript.</noscript>

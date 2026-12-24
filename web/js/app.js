@@ -1,6 +1,7 @@
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { erstelleEphemeride, KOERPER } from "./ephemeride.js";
 import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, plusJahre, tagesbeginn } from "./kalender.js";
+import { liesAdresse, schreibeAdresse } from "./adresse.js";
 import { zeichneBand, zeichneDraufsicht } from "./ansicht.js";
 import { VERSION } from "./version.js";
 
@@ -10,6 +11,12 @@ const grad = zahl(2), ae = zahl(3), tage = zahl(1);
 
 $("version").textContent = VERSION;
 MONATE.forEach((name, i) => $("monat").add(new Option(name, i + 1)));
+// Die Zeilen entstehen einmal; beim Abspielen ändern sich nur die Zahlen, damit die Häkchen klickbar bleiben.
+$("tabelle").innerHTML = KOERPER.map((k) => `<tr><th scope="row"><label><input type="checkbox" value="${k.id}" checked>${k.name}</label></th>` +
+  "<td></td>".repeat(4) + "</tr>").join("");
+const zeilen = [...$("tabelle").rows];
+const haken = zeilen.map((zeile) => zeile.querySelector("input"));
+const ausgeblendet = new Set();
 
 let eph, jd, staende, laeuft = false, lauf = 0;
 
@@ -17,8 +24,21 @@ const melde = (text = "") => { $("meldung").textContent = text; };
 
 function zeichne() {
   if (!staende) return;
-  zeichneDraufsicht($("draufsicht"), staende, $("massstab").value);
-  zeichneBand($("band"), staende);
+  const sichtbar = staende.filter(({ k }) => !ausgeblendet.has(k.id));
+  zeichneDraufsicht($("draufsicht"), sichtbar, $("massstab").value);
+  zeichneBand($("band"), sichtbar);
+}
+
+function blendeAus(ids) {
+  ausgeblendet.clear();
+  for (const k of KOERPER) if (ids.includes(k.id)) ausgeblendet.add(k.id);
+  haken.forEach((h, i) => {
+    h.checked = !ausgeblendet.has(h.value);
+    zeilen[i].classList.toggle("aus", !h.checked);
+  });
+  $("alle").checked = !ausgeblendet.size;
+  $("alle").indeterminate = ausgeblendet.size > 0 && ausgeblendet.size < KOERPER.length;
+  zeichne();
 }
 
 async function zeige(neu) {
@@ -39,15 +59,16 @@ async function zeige(neu) {
   $("monat").value = monat;
   $("jahr").value = h.jahr;
   $("aera").value = h.vChr ? "v" : "n";
-  $("tabelle").innerHTML = staende.map(({ k, helio, geo }) => `<tr><th scope="row">${k.name}</th>` +
-    `<td>${geo ? grad.format(geo.laenge) + "°" : ""}</td><td>${geo ? grad.format(geo.breite) + "°" : ""}</td>` +
-    `<td>${helio ? grad.format(helio.laenge) + "°" : ""}</td><td>${helio ? ae.format(helio.abstand) : ""}</td></tr>`).join("");
+  staende.forEach(({ helio, geo }, i) => {
+    const werte = [geo && grad.format(geo.laenge) + "°", geo && grad.format(geo.breite) + "°",
+      helio && grad.format(helio.laenge) + "°", helio && ae.format(helio.abstand)];
+    werte.forEach((wert, j) => { zeilen[i].cells[j + 1].textContent = wert || ""; });
+  });
   zeichne();
 }
 
 function merkeAdresse() {
-  const { jahr, monat, tag } = datumAusJd(eph.swe, jd);
-  history.replaceState(null, "", `#datum=${jahr}-${monat}-${tag}`);
+  history.replaceState(null, "", schreibeAdresse(datumAusJd(eph.swe, jd), [...ausgeblendet]));
 }
 
 function halte() {
@@ -104,8 +125,9 @@ function heute() {
 }
 
 function ausAdresse() {
-  const t = /^#datum=(-?\d{1,5})-(\d{1,2})-(\d{1,2})$/.exec(location.hash);
-  return t ? jdAusDatum(eph.swe, Number(t[1]), Number(t[2]), Number(t[3])) : heute();
+  const { datum, ohne } = liesAdresse(location.hash);
+  if (ohne) blendeAus(ohne);
+  return datum ? jdAusDatum(eph.swe, ...datum) : heute();
 }
 
 function verdrahte() {
@@ -124,6 +146,9 @@ function verdrahte() {
   for (const knopf of document.querySelectorAll("[data-jahre]"))
     knopf.addEventListener("click", () => springe(() => plusJahre(eph.swe, tagesbeginn(jd), Number(knopf.dataset.jahre))));
   $("massstab").addEventListener("change", zeichne);
+  const auswahl = (ids) => { blendeAus(ids); merkeAdresse(); };
+  $("tabelle").addEventListener("change", () => auswahl(haken.filter((h) => !h.checked).map((h) => h.value)));
+  $("alle").addEventListener("change", () => auswahl($("alle").checked ? [] : KOERPER.map((k) => k.id)));
   addEventListener("hashchange", () => springe(ausAdresse));
   new ResizeObserver(zeichne).observe($("draufsicht"));
   $("bedienung").disabled = false;

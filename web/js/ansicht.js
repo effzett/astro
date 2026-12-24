@@ -43,7 +43,7 @@ export function zeichneDraufsicht(svg, staende, massstab) {
   }
   bild += `<path class="skala" d="${striche}"/>`;
 
-  const punkte = [{ k: { id: "sonne", name: "Sonne" }, x: 0, y: 0 }];
+  const punkte = staende.filter(({ k }) => k.id === "sonne").map(({ k }) => ({ k, x: 0, y: 0 }));
   for (const { k, helio, bahn } of staende) {
     if (!k.bahn) continue;
     if (helio.abstand <= max) {

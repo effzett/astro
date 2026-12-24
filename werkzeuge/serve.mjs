@@ -2,6 +2,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
+import { stand, versionsdatei } from "./stand.mjs";
 
 const port = Number(process.argv[2] ?? 8080);
 const TYPEN = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript",
@@ -18,6 +19,11 @@ createServer(async (anfrage, antwort) => {
   const { pathname } = new URL(anfrage.url, "http://localhost");
   if (pathname === "/" || pathname === "/astro") {
     antwort.writeHead(302, { Location: "/astro/" }).end();
+    return;
+  }
+  if (pathname === "/astro/js/version.js") {
+    antwort.writeHead(200, { "Content-Type": "text/javascript", "Cache-Control": "no-store" })
+      .end(versionsdatei(`Entwicklung (${stand()})`));
     return;
   }
   const ort = ORTE.find(([praefix]) => pathname.startsWith(praefix));
