@@ -59,7 +59,7 @@ Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in d
 
 - Die Claude-App ist für `effzett` installiert, das Repository `astro` ist freigegeben.
 - Aus der Shell im verbundenen Ordner gehen `clone` und `fetch`, aber **kein `push`** (403, gesperrt).
-- Aus der Cloud-Umgebung von Claude geht `push`, und die Actions-Logs sind lesbar. Das Repository dort vorher mit Schreibzugriff anhängen.
+- Aus der Cloud-Umgebung von Claude geht `push`, und die Actions-Logs sind lesbar. **Tags** sind von dort gesperrt (403). Den Tag schiebt deshalb der Betreiber selbst hoch: `git push origin v0.1.0`. Erst danach entsteht das Release. Das Repository dort vorher mit Schreibzugriff anhängen.
 - Weg, bei dem der lokale Ordner die Quelle bleibt: lokal committen, die Commits mit `git bundle` in die Cloud-Umgebung holen und von dort unverändert pushen, danach lokal `git fetch`. Die Commit-Hashes bleiben dabei gleich. In der Cloud wird nichts bearbeitet.
 - Alternative: selbst im Terminal pushen.
 - `Makefile` und `.github/workflows/*` sind für Claude im verbundenen Ordner geschützt und lassen sich dort nicht schreiben. Änderungen daran spielt der Betreiber selbst ein.
