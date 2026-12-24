@@ -2,3 +2,4 @@ node_modules/
 dist/
 daten/ephe/
 .DS_Store
+Claude outputs/

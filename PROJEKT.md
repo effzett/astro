@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 24.12.2026, nach dem Anlegen des Grundgerüsts. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 24.12.2026, Grundgerüst liegt im lokalen Ordner samt Git-Historie, noch nicht gepusht. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -12,7 +12,7 @@ Besonders interessant sind Planetenkonstellationen weit außerhalb der Jahre 120
 ## Festgelegt
 
 - Rechenkern: `swe3wasm`, die offizielle WebAssembly-Fassung von Swiss Ephemeris 3 (Astrodienst).
-- Repository `effzett/astro`, öffentlich, Lizenz AGPL (bestätigt 24.12.2026)
+- Repository <https://github.com/effzett/astro>, öffentlich, Lizenz AGPL (bestätigt 24.12.2026)
 - Pfad auf der Website: `zenmeister.de/astro/` (bestätigt 24.12.2026)
 - Erster Umfang (bestätigt 24.12.2026):
   1. Sonnensystem zu einem beliebigen Datum als Bild: Darstellung der Planeten in der Ekliptik, dazu eine kleine Animation
@@ -43,9 +43,18 @@ Geprüft: Tests in Node 22 und die Seite in Chromium. Nicht geprüft: Actions au
 ## Offen
 
 - Ersten Stand pushen und die Actions-Läufe ansehen
-- Git im verbundenen Ordner braucht einmalig die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
+- Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Prüfen, ob das Webhosting `.mjs` als `text/javascript` und `.wasm` als `application/wasm` ausliefert. Die passende `.htaccess` liegt schon in `web/`.
 - Test in Safari und Firefox
+
+## GitHub-Zugang (getestet am 24.12.2026)
+
+- Die Claude-App ist für `effzett` installiert, das Repository `astro` ist freigegeben.
+- Aus der Shell im verbundenen Ordner gehen `clone` und `fetch`, aber **kein `push`** (403, gesperrt).
+- Aus der Cloud-Umgebung von Claude geht `push` (nur mit `--dry-run` geprüft). Das Repository dort vorher mit Schreibzugriff anhängen.
+- Weg, bei dem der lokale Ordner die Quelle bleibt: lokal committen, die Commits mit `git bundle` in die Cloud-Umgebung holen und von dort unverändert pushen, danach lokal `git fetch`. Die Commit-Hashes bleiben dabei gleich. In der Cloud wird nichts bearbeitet.
+- Alternative: selbst im Terminal pushen.
+- `Makefile` und `.github/workflows/*` sind für Claude im verbundenen Ordner geschützt und lassen sich dort nicht schreiben. Änderungen daran spielt der Betreiber selbst ein.
 
 ## Quellen und Versionen
 
@@ -137,4 +146,4 @@ Ergebnisse, die eine Suche wiederfinden muss:
 
 ## Nächster Schritt
 
-Grundgerüst in den lokalen Ordner übernehmen, pushen und die Actions prüfen. Danach Punkt 2 des ersten Umfangs: die Suche nach engen Konstellationen.
+Ersten Stand pushen und die Actions prüfen. Danach Punkt 2 des ersten Umfangs: die Suche nach engen Konstellationen.
