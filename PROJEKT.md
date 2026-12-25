@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.2.0 ist veröffentlicht. Der erste Umfang ist fertig gebaut und wird 0.3.0. Unter <https://zenmeister.de/astro/> läuft 0.1.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.3.0 ist veröffentlicht und enthält den ganzen ersten Umfang. Vorbereitet ist 0.3.1. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -38,6 +38,7 @@ Besonders interessant sind Planetenkonstellationen weit außerhalb der Jahre 120
 - Datumswahl mit v. Chr./n. Chr., Schritte um Tag und Jahr, Abspielen mit acht Tempi ab 1 Tag je Sekunde, Datum in der Adresse (`#datum=-1952-2-27`, astronomische Jahre)
 - Tabelle mit den Zahlen; Häkchen darin bestimmen, welche Himmelskörper in beiden Bildern erscheinen. Die Auswahl steht in der Adresse (`&ohne=mond,uranus`), im Browser wird nichts gespeichert.
 - Version oben rechts: im Paket `Version 0.1.0 (Commit)`, in der Vorschau `Entwicklung (Commit)`, bei offenen Änderungen mit Hinweis
+- Beim Start mit einem Datum in der Adresse erscheint gleich dieses Datum mit „Planetendatei wird geladen“, nicht erst der heutige Tag (ab 0.3.1). Fehlt die Datei, zeigt die Seite heute und eine Meldung.
 - Die Bahnlinien sind momentane Keplerbahnen und dienen nur der Zeichnung. Die Orte kommen immer aus dem Rechenkern.
 
 Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in den Actions. Nicht geprüft: Safari, Firefox.
@@ -63,7 +64,7 @@ Webhosting geprüft am 25.12.2026 mit der eingebauten Seite, Version 0.1.0 (25e0
 - Die Suche steckt in `web/js/suche.js`, damit die eigene Suche im Browser sie später mitbenutzt.
 - Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
 
-## Stand der dritten Seite „Datum finden“ (gebaut 25.12.2026, noch nicht veröffentlicht)
+## Stand der dritten Seite „Datum finden“ (seit 0.3.0, 25.12.2026)
 
 - Eigene Suche mit bis zu vier Bedingungen, die gleichzeitig gelten müssen. Arten: Winkel am Himmel, Gruppe am Himmel, Ort in der Ekliptik, Abstand von der Sonne am Himmel, Winkel um die Sonne, Entfernung im Raum. Jede hat einen Bereich von/bis.
 - Damit ist der erste Umfang vollständig: Vorgegebene Planetenstände sind Bedingungen der Art „Ort in der Ekliptik“.
@@ -82,7 +83,7 @@ Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und Werte stehen deshalb im 
 
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Test in Safari und Firefox
-- 0.3.0 veröffentlichen und unter `zenmeister.de/astro/` einbauen; neue Planetendateien sind nicht nötig. 0.2.0 kann übersprungen werden.
+- 0.3.1 veröffentlichen und unter `zenmeister.de/astro/` einbauen; neue Planetendateien sind nicht nötig
 
 ## GitHub-Zugang (getestet am 24.12.2026)
 
@@ -186,4 +187,4 @@ Ergebnisse, die eine Suche wiederfinden muss:
 
 ## Nächster Schritt
 
-0.3.0 veröffentlichen, einbauen, in Safari und Firefox ansehen. Danach aus den Ideen für später wählen.
+0.3.1 veröffentlichen, einbauen, in Safari und Firefox ansehen. Danach aus den Ideen für später wählen.

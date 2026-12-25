@@ -1,6 +1,6 @@
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { bedingungstext, kurzname, liesSuche, schreibeSuche, werttext } from "./bedingungen.js";
-import { erstelleEphemeride, KOERPER } from "./ephemeride.js";
+import { erstelleEphemeride, JD_MAX, JD_MIN, KOERPER } from "./ephemeride.js";
 import { dauertext, nachbartreffer, trefferAmTag, zeitraum } from "./finde.js";
 import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, plusJahre, tagesbeginn, tagtext } from "./kalender.js";
 import { liesAdresse, schreibeAdresse } from "./adresse.js";
@@ -47,6 +47,11 @@ function blendeAus(ids) {
   zeichne();
 }
 
+function zeigeAngaben() {
+  const { gregorianisch } = datumAusJd(eph.swe, jd);
+  $("angaben").textContent = `${gregorianisch ? "Gregorianischer" : "Julianischer"} Kalender, julianisches Datum ${tage.format(jd)}`;
+}
+
 async function zeige(neu) {
   await eph.bereitstellen(neu);
   const gerechnet = KOERPER.map((k) => ({
@@ -57,10 +62,11 @@ async function zeige(neu) {
   }));
   jd = neu;
   staende = gerechnet;
-  const { jahr, monat, tag, gregorianisch } = datumAusJd(eph.swe, jd);
+  const { jahr, monat, tag } = datumAusJd(eph.swe, jd);
   const h = historischesJahr(jahr);
   $("datum").textContent = datumstext(eph.swe, jd);
-  $("angaben").textContent = `${gregorianisch ? "Gregorianischer" : "Julianischer"} Kalender, julianisches Datum ${tage.format(jd)}`;
+  zeigeAngaben();
+  $("bedienung").disabled = false;
   $("tag").value = tag;
   $("monat").value = monat;
   $("jahr").value = h.jahr;
@@ -75,10 +81,12 @@ async function zeige(neu) {
 }
 
 function merkeAdresse() {
+  if (jd === undefined) return; // Häkchen während des Ladens; die Adresse folgt mit dem ersten Stand
   history.replaceState(null, "", schreibeAdresse(datumAusJd(eph.swe, jd), [...ausgeblendet]) + (wahl ? "&" + schreibeWahl(wahl) : suche ? "&" + schreibeSuche(suche) : ""));
 }
 
 function zeigeBegegnung() {
+  if (jd === undefined) return; // beim Start, bevor der erste Stand gerechnet ist
   $("begegnung").hidden = !(wahl && treffer) && !suche;
   if (suche) return beschreibeTreffer();
   if ($("begegnung").hidden) return;
@@ -178,12 +186,19 @@ async function springe(ziel) {
     melde();
     const neu = await ziel(() => meiner === lauf);
     if (meiner !== lauf) return;
+    if (neu >= JD_MIN && neu <= JD_MAX && eph.fehlend(neu, neu)) {
+      if (jd === undefined) $("datum").textContent = datumstext(eph.swe, neu);
+      $("angaben").textContent = "Planetendatei wird geladen";
+    }
     await eph.bereitstellen(neu);
     if (meiner !== lauf) return; // inzwischen wurde etwas anderes gewählt
     await zeige(neu);
     merkeAdresse();
   } catch (fehler) {
-    if (meiner === lauf) melde(fehler.message);
+    if (meiner !== lauf) return;
+    // Beim Start gibt es noch keinen Stand, auf dem die Seite stehen bleiben könnte.
+    if (jd === undefined) await zeige(heute()); else zeigeAngaben();
+    melde(fehler.message);
   }
 }
 
@@ -248,14 +263,13 @@ function verdrahte() {
   $("alle").addEventListener("change", () => auswahl($("alle").checked ? [] : KOERPER.map((k) => k.id)));
   addEventListener("hashchange", () => springe(ausAdresse));
   new ResizeObserver(zeichne).observe($("draufsicht"));
-  $("bedienung").disabled = false;
 }
 
 try {
   eph = await erstelleEphemeride(initSwe3, new URL("../ephe/", import.meta.url).href);
-  await zeige(heute());
   verdrahte();
   if (location.hash) await springe(ausAdresse);
+  else await zeige(heute());
 } catch (fehler) {
   melde("Der Rechenkern konnte nicht starten: " + fehler.message);
 }
