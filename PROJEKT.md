@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.3.0 ist veröffentlicht und enthält den ganzen ersten Umfang. Vorbereitet ist 0.3.1. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.3.1 enthält den ganzen ersten Umfang und läuft unter <https://zenmeister.de/astro/>. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -49,6 +49,8 @@ Webhosting geprüft am 25.12.2026 mit der eingebauten Seite, Version 0.1.0 (25e0
 - `.mjs` kommt als `text/javascript`, `.wasm` als `application/wasm`.
 - Alle 49 Planetendateien sind unter `astro/ephe/` abrufbar, zusammen 119 MB. Geprüft sind Vorhandensein und Größe, nicht die Prüfsummen.
 
+Version 0.3.1 (0e1950b) auf dem Webhosting geprüft am 25.12.2026, wieder in Chromium: Alle 20 Dateien aus `web/` außer `js/version.js` und `.htaccess` stimmen mit dem Release überein (SHA-256). Suche, Liste und Start mit fernem Datum laufen ohne Konsolenmeldungen.
+
 ## Navigation (angenommen 25.12.2026)
 
 - Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“.
@@ -83,7 +85,6 @@ Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und Werte stehen deshalb im 
 
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Test in Safari und Firefox
-- 0.3.1 veröffentlichen und unter `zenmeister.de/astro/` einbauen; neue Planetendateien sind nicht nötig
 
 ## GitHub-Zugang (getestet am 24.12.2026)
 
@@ -187,4 +188,4 @@ Ergebnisse, die eine Suche wiederfinden muss:
 
 ## Nächster Schritt
 
-0.3.1 veröffentlichen, einbauen, in Safari und Firefox ansehen. Danach aus den Ideen für später wählen.
+In Safari und Firefox ansehen. Danach aus den Ideen für später wählen.
