@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Sonnen- und Mondfinsternisse an einem Ort</title>
+<title>Finsternisse, Durchgänge und Bedeckungen an einem Ort</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="stil.css">
 <script type="module" src="js/finsternis-seite.js"></script>
@@ -28,7 +28,8 @@
     <legend class="nur-vorlesen">Auswahl und Ort</legend>
     <form id="filter">
       <div class="reihe">
-        <label>Finsternisse <select id="art"><option value="sonne">der Sonne</option><option value="mond">des Mondes</option></select></label>
+        <label>Ereignis <select id="art"><option value="sonne">Sonnenfinsternisse</option><option value="mond">Mondfinsternisse</option><option value="merkur">Merkur vor der Sonne</option><option value="venus">Venus vor der Sonne</option><option value="bedeckung">Mond bedeckt Planeten</option></select></label>
+        <label id="planetenfeld" hidden>Planet <select id="planet"><option value="hell">Merkur bis Saturn</option><option value="alle">alle</option><option value="merkur">Merkur</option><option value="venus">Venus</option><option value="mars">Mars</option><option value="jupiter">Jupiter</option><option value="saturn">Saturn</option><option value="uranus">Uranus</option><option value="neptun">Neptun</option></select></label>
         <label>Umfang <select id="gebiet"><option value="ort">am Ort sichtbar</option><option value="welt">weltweit</option></select></label>
         <label>Mindestens <select id="mindest"></select></label>
       </div>
@@ -48,14 +49,14 @@
   </fieldset>
   <p id="meldung" class="meldung" role="alert"></p>
 
-  <section id="einzeln" aria-label="Gewählte Finsternis" hidden>
+  <section id="einzeln" aria-label="Gewähltes Ereignis" hidden>
     <div class="reihe blaettern">
       <button type="button" id="vorige"></button>
       <button type="button" id="naechste"></button>
     </div>
     <p id="warnung" class="warnung"></p>
     <figure>
-      <svg id="ablauf" role="img" aria-label="Ablauf der Finsternis; Zahlen in der Tabelle"></svg>
+      <svg id="ablauf" role="img" aria-label="Bild vom Ablauf; Zahlen in der Tabelle"></svg>
       <figcaption id="ablauftext"></figcaption>
     </figure>
     <div class="zweispaltig">
@@ -69,7 +70,7 @@
       <dl id="daten" class="daten"></dl>
     </div>
     <figure>
-      <svg id="welt" class="weltkarte" role="img" aria-label="Weltkarte der Finsternis; ein Klick wählt den Ort"></svg>
+      <svg id="welt" class="weltkarte" role="img" aria-label="Weltkarte zur Sichtbarkeit; ein Klick wählt den Ort"></svg>
       <figcaption id="welttext"></figcaption>
       <ul class="legende" id="legende"></ul>
     </figure>
@@ -80,7 +81,7 @@
     <p id="anzahl" class="anzahl" role="status"></p>
     <div class="tabelle">
       <table>
-        <thead><tr><th scope="col">Datum</th><th scope="col">Weltweit</th><th scope="col">Am Ort</th><th scope="col">Anfang</th><th scope="col">Höhepunkt</th><th scope="col">Ende</th><th scope="col">Höhe</th></tr></thead>
+        <thead><tr><th scope="col">Datum</th><th scope="col" id="kopfwelt">Weltweit</th><th scope="col">Am Ort</th><th scope="col">Anfang</th><th scope="col" id="kopfmitte">Höhepunkt</th><th scope="col">Ende</th><th scope="col">Höhe</th></tr></thead>
         <tbody id="treffer"></tbody>
       </table>
     </div>
@@ -88,8 +89,8 @@
   </section>
 
   <footer>
-    <p class="achtung">Eine Sonnenfinsternis nie ohne geeigneten Augenschutz ansehen, auch nicht kurz und auch nicht bei tief stehender Sonne. Nur während der völligen Bedeckung einer totalen Finsternis ist der Blick ohne Schutz unbedenklich.</p>
-    <p>Die Größe ist der bedeckte Teil des Durchmessers, die Bedeckung der bedeckte Teil der Fläche. Dauer und Rand der Totalität hängen von Bergen und Tälern am Mondrand ab, die hier nur im Mittel eingehen; Sekunden sind deshalb Näherungen. Auf- und Untergang gelten für einen ebenen Horizont.</p>
+    <p class="achtung">Nie ohne geeigneten Augenschutz in die Sonne sehen, auch nicht kurz und auch nicht bei tief stehender Sonne. Das gilt für Finsternisse und für Durchgänge; nur während der völligen Bedeckung einer totalen Finsternis ist der Blick ohne Schutz unbedenklich. Fernglas und Fernrohr brauchen einen Sonnenfilter vor dem Objektiv.</p>
+    <p>Die Größe ist der bedeckte Teil des Durchmessers, die Bedeckung der bedeckte Teil der Fläche. Dauer und Rand der Totalität hängen von Bergen und Tälern am Mondrand ab, die hier nur im Mittel eingehen; Sekunden sind deshalb Näherungen. Das gilt auch für Bedeckungen von Planeten; Saturn zählt dabei ohne seine Ringe. Auf- und Untergang gelten für einen ebenen Horizont.</p>
     <p>Gerechnet wird in diesem Browser mit der Swiss Ephemeris, ohne Gewähr. Karte und Städte stammen von Natural Earth, die Zeitzonen aus der Datenbank der IANA.</p>
     <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>.</p>
   </footer>

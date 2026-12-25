@@ -1,7 +1,8 @@
-// Bilder der Seite „Finsternisse“: Ablauf am Himmel, Weg des Mondes durch den Erdschatten, Weltkarte
+// Bilder der Seite „Finsternisse“: Ablauf am Himmel, Weg des Mondes durch den Erdschatten, Weg eines Planeten vor der Sonne
+// oder hinter dem Mond, Weltkarte
 import { verteile } from "./beschriftung.js";
 
-const n = (x) => +x.toFixed(1);
+const n = (x) => +x.toFixed(1), RAD = Math.PI / 180;
 
 // stadien: [{ x, y, r, zeit, text, unten }], Lage und Halbmesser des Mondes in Sonnenhalbmessern, oben ist der Zenit
 export function zeichneAblauf(svg, stadien, total) {
@@ -45,12 +46,37 @@ export function zeichneSchatten(svg, bahn, punkte) {
     bild += `<clipPath id="vollmond${i}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle class="mondlicht" cx="${cx}" cy="${cy}" r="${r}"/>` +
       `<g clip-path="url(#vollmond${i})"><circle class="aufmondhalb" cx="${mx}" cy="${n(my)}" r="${n(bahn.halb * proGrad)}"/><circle class="aufmondkern" cx="${mx}" cy="${n(my)}" r="${n(bahn.kern * proGrad)}"/></g><circle class="mondkante" cx="${cx}" cy="${cy}" r="${r}"/>`;
   });
-  const spalte = Math.min(136, (breite - 8) / punkte.length), xs = verteile(punkte.map((p) => x(p.x)), punkte.map(() => spalte), breite), unten = oben + hoch + 16;
-  punkte.forEach((p, i) => {
-    bild += `<path class="zeiger" d="M${n(x(p.x))} ${n(y(p.y) + p.rm * proGrad)}V${n(unten)}L${n(xs[i])} ${n(unten + 10)}"/><text class="hell stark" text-anchor="middle" x="${n(xs[i])}" y="${n(unten + 21)}">${p.zeit}</text>`;
-    if (breite >= 600) bild += `<text class="hell" text-anchor="middle" x="${n(xs[i])}" y="${n(unten + 37)}">${p.name}</text>`;
-  });
-  svg.innerHTML = bild;
+  svg.innerHTML = bild + beschrifte(punkte.map((p) => ({ ...p, x: x(p.x), y: y(p.y) + p.rm * proGrad })), breite, oben + hoch + 16);
+}
+
+// Uhrzeit und Name unter dem Bild, mit einer Linie zum Punkt; auf schmalen Schirmen nur die Uhrzeit
+function beschrifte(punkte, breite, unten) {
+  const spalte = Math.min(136, (breite - 8) / punkte.length), xs = verteile(punkte.map((p) => p.x), punkte.map(() => spalte), breite);
+  return punkte.map((p, i) => `<path class="zeiger" d="M${n(p.x)} ${n(p.y)}V${n(unten)}L${n(xs[i])} ${n(unten + 10)}"/><text class="hell stark" text-anchor="middle" x="${n(xs[i])}" y="${n(unten + 21)}">${p.zeit}</text>` +
+    (breite >= 600 ? `<text class="hell" text-anchor="middle" x="${n(xs[i])}" y="${n(unten + 37)}">${p.name}</text>` : "")).join("");
+}
+
+// weg und stationen: [{ x, y, r }] in Halbmessern der großen Scheibe um deren Mitte, Norden oben, Osten links; zenit: Positionswinkel.
+// licht: { winkel, anteil } der Beleuchtung, wenn die Scheibe der Mond ist; sonst ist es die Sonne.
+export function zeichneBahn(svg, { weg, stationen, zenit, licht }) {
+  const breite = svg.clientWidth;
+  if (!breite) return;
+  const r = Math.min(190, (breite - 24) / 2.5), mx = breite / 2, my = 30 + r, hoehe = 2 * r + 124;
+  const x = (p) => n(mx + p.x * r), y = (p) => n(my - p.y * r), linie = (teil) => teil.map((p, i) => `${i ? "L" : "M"}${x(p)} ${y(p)}`).join("");
+  svg.setAttribute("viewBox", `0 0 ${breite} ${n(hoehe)}`);
+  svg.style.height = `${n(hoehe)}px`;
+  let bild = `<rect class="stufe0" width="${breite}" height="${n(hoehe)}"/>`;
+  if (licht) {
+    // Heller Rand nach rechts gezeichnet und dann gedreht; b ist die halbe Breite der Lichtgrenze.
+    const b = n(r * Math.abs(1 - 2 * licht.anteil)), w = licht.winkel * RAD, dreh = Math.atan2(-Math.cos(w), -Math.sin(w)) / RAD, R = n(r);
+    bild += `<g transform="translate(${n(mx)} ${n(my)}) rotate(${n(dreh)})"><circle class="mondschatten" r="${R}"/><path class="mondlicht" d="M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${b} ${R} 0 0 ${licht.anteil > 0.5 ? 1 : 0} 0 ${-R}z"/><circle class="mondkante" r="${R}"/></g>`;
+  } else bild += `<path class="planetenweg draussen" d="${linie(weg)}"/><circle class="sonne" cx="${n(mx)}" cy="${n(my)}" r="${n(r)}"/>`;
+  const z = { x: -Math.sin(zenit * RAD), y: Math.cos(zenit * RAD) }, bei = (t) => ({ x: z.x * t, y: z.y * t }), schrift = bei(1 + 24 / r);
+  bild += `<path class="zenit" d="${linie([bei(1 + 3 / r), bei(1 + 13 / r)])}"/><text class="hell" text-anchor="${z.x > 0.5 ? "start" : z.x < -0.5 ? "end" : "middle"}" x="${x(schrift)}" y="${n(my - schrift.y * r + 4)}">Zenit</text>`;
+  bild += `<path class="planetenweg${licht ? " vormond" : ""}" d="${linie(licht ? weg : weg.filter((p) => Math.hypot(p.x, p.y) < 1))}"/>`;
+  // Ein Merkur in wahrer Größe wäre nur rund zwei Bildpunkte breit.
+  for (const p of stationen) bild += `<circle class="${licht ? (Math.hypot(p.x, p.y) < 1 - p.r + 1e-6 ? "verdeckt" : "planetenpunkt") : "vorsonne"}" cx="${x(p)}" cy="${y(p)}" r="${n(Math.max(licht ? 3 : 2.5, p.r * r))}"/>`;
+  svg.innerHTML = bild + beschrifte(stationen.map((p) => ({ ...p, x: mx + p.x * r, y: my - p.y * r + Math.max(3, p.r * r) })), breite, 2 * r + 66);
 }
 
 // gitter: { grad, spalten, zeilen, feld }, schwellen: aufsteigende Werte, je eine Farbe; linie: [{ laenge, breite }]

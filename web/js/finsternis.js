@@ -1,12 +1,12 @@
 // Sonnen- und Mondfinsternisse: weltweite Liste, Ablauf an einem Ort, Verlauf auf der Erde. Zeiten in Weltzeit.
 import { erstelleHimmel } from "./himmel.js";
 
-const SONNE = 0, MOND = 1, GRAD = Math.PI / 180;
-const KM = 149597870.7, RS = 696000 / KM, RM = 1738.15 / KM; // Halbmesser in AE wie in der Swiss Ephemeris
+const SONNE = 0, MOND = 1;
+export const GRAD = Math.PI / 180, KM = 149597870.7, RS = 696000 / KM, RM = 1738.15 / KM; // Halbmesser in AE wie in der Swiss Ephemeris
 // Für Anfang und Ende der Totalität zählt ein etwas kleinerer Mond, weil Sonnenlicht durch die Täler am Mondrand scheint.
 // Derselbe Faktor steht in der Swiss Ephemeris.
 const TAL = 0.99916;
-const ERDE = 6378.137 / KM, ABPLATTUNG = 1 / 298.257;
+export const ERDE = 6378.137 / KM, ABPLATTUNG = 1 / 298.257;
 
 // Bedeckter Teil der Sonnenfläche; rs, rm Halbmesser, d Abstand der Mittelpunkte, alles im selben Maß
 export function flaeche(rs, rm, d) {
@@ -16,10 +16,10 @@ export function flaeche(rs, rm, d) {
   return (rs * rs * (a - Math.sin(2 * a) / 2) + rm * rm * (b - Math.sin(2 * b) / 2)) / (Math.PI * rs * rs);
 }
 
-const winkel = (a, b) => 2 * Math.asin(Math.min(1, Math.sqrt(Math.sin(((a[1] - b[1]) * GRAD) / 2) ** 2 +
+export const winkel = (a, b) => 2 * Math.asin(Math.min(1, Math.sqrt(Math.sin(((a[1] - b[1]) * GRAD) / 2) ** 2 +
   Math.cos(a[1] * GRAD) * Math.cos(b[1] * GRAD) * Math.sin(((a[0] - b[0]) * GRAD) / 2) ** 2))) / GRAD;
 
-function nullstelle(f, a, b) {
+export function nullstelle(f, a, b) {
   const vorne = f(a) < 0;
   for (let i = 0; i < 34; i++) {
     const m = (a + b) / 2;
@@ -28,7 +28,16 @@ function nullstelle(f, a, b) {
   return (a + b) / 2;
 }
 
-const ergebnis = (r) => { if (r.retflag < 0) throw new Error(r.serr); return r; };
+// Stelle des kleinsten Werts zwischen a und b, auf 0,2 s genau
+export function kleinste(f, a, b) {
+  while (b - a > 2e-6) {
+    const p = a + (b - a) / 3, q = b - (b - a) / 3;
+    if (f(p) < f(q)) b = q; else a = p;
+  }
+  return (a + b) / 2;
+}
+
+export const ergebnis = (r) => { if (r.retflag < 0) throw new Error(r.serr); return r; };
 
 // Nächste Sonnenfinsternis irgendwo auf der Erde nach jd:
 // { art, jd, typ, anfang, ende (Halbschatten auf der Erde), zentral: [anfang, ende] | null }
@@ -90,12 +99,7 @@ export function erstelleOertlich(eph, ort) {
       const { d } = lage(f.anfang + i * schritt);
       if (d < kleinst) { kleinst = d; best = f.anfang + i * schritt; }
     }
-    let a = best - schritt, b = best + schritt;
-    while (b - a > 2e-6) {
-      const p = a + (b - a) / 3, q = b - (b - a) / 3;
-      if (lage(p).d < lage(q).d) b = q; else a = p;
-    }
-    const mitte = (a + b) / 2, l = lage(mitte);
+    const mitte = kleinste((jd) => lage(jd).d, best - schritt, best + schritt), l = lage(mitte);
     if (l.d >= l.rs + l.rm) return null;
     const aussen = (jd) => { const x = lage(jd); return x.d - x.rs - x.rm; }, innen = (jd) => { const x = lage(jd); return x.d - Math.abs(x.rs - TAL * x.rm); };
     const voll = innen(mitte) < 0;
@@ -164,6 +168,17 @@ export function groesste(eph, f) {
   return { ...ort, dauer: k?.[1] ? k[3] - k[1] : null, streifen: f.zentral ? Math.abs(attr[3]) : null };
 }
 
+// Raster über die ganze Erde: ein Wert je Zelle, zeilenweise ab 90° N, 180° W. wert(ort) bekommt Breite und Länge in Grad und
+// den Ort im Erdkörper in AE: quer zur Achse und längs der Achse.
+export function gitter(grad, wert) {
+  const spalten = 360 / grad, zeilen = 180 / grad, feld = new Float32Array(spalten * zeilen), e2 = ABPLATTUNG * (2 - ABPLATTUNG);
+  for (let z = 0; z < zeilen; z++) {
+    const breite = 90 - (z + 0.5) * grad, cb = Math.cos(breite * GRAD), sb = Math.sin(breite * GRAD), n = ERDE / Math.sqrt(1 - e2 * sb * sb);
+    for (let sp = 0; sp < spalten; sp++) feld[z * spalten + sp] = wert({ breite, laenge: -180 + (sp + 0.5) * grad, cb, sb, quer: n * cb, hoch: n * (1 - e2) * sb });
+  }
+  return { grad, spalten, zeilen, feld };
+}
+
 // Größte sichtbare Bedeckung für ein Gitter über die ganze Erde: Feld mit einem Wert je Zelle, zeilenweise ab 90° N, 180° W.
 // Rechnet mit Vektoren vom Beobachter zu Sonne und Mond statt für jeden Ort über den Rechenkern.
 export function bedeckungsgitter(swe, f, grad = 2, schritte = 72) {
@@ -172,41 +187,32 @@ export function bedeckungsgitter(swe, f, grad = 2, schritte = 72) {
     const xyz = (nr) => ergebnis(swe.calc_ut(jd, nr, swe.SEFLG_SWIEPH | swe.SEFLG_EQUATORIAL | swe.SEFLG_XYZ)).xx;
     return { s: xyz(SONNE), m: xyz(MOND), stern: swe.sidtime(jd) * 15 };
   });
-  const spalten = 360 / grad, zeilen = 180 / grad, feld = new Float32Array(spalten * zeilen);
-  const e2 = ABPLATTUNG * (2 - ABPLATTUNG);
-  for (let z = 0; z < zeilen; z++) {
-    const b = (90 - (z + 0.5) * grad) * GRAD, cb = Math.cos(b), sb = Math.sin(b);
-    const n = ERDE / Math.sqrt(1 - e2 * sb * sb), quer = n * cb, hoch = n * (1 - e2) * sb;
-    for (let sp = 0; sp < spalten; sp++) {
-      const laenge = -180 + (sp + 0.5) * grad;
-      let best = 0;
-      for (const { s, m, stern } of zeiten) {
-        const t = (stern + laenge) * GRAD, ct = Math.cos(t), st = Math.sin(t);
-        const sx = s[0] - quer * ct, sy = s[1] - quer * st, sz = s[2] - hoch, ds = Math.sqrt(sx * sx + sy * sy + sz * sz);
-        if (sx * cb * ct + sy * cb * st + sz * sb < -0.0145 * ds) continue; // Sonne unter dem Horizont
-        const mx = m[0] - quer * ct, my = m[1] - quer * st, mz = m[2] - hoch, dm = Math.sqrt(mx * mx + my * my + mz * mz);
-        const kx = sy * mz - sz * my, ky = sz * mx - sx * mz, kz = sx * my - sy * mx;
-        const d = Math.sqrt(kx * kx + ky * ky + kz * kz) / (ds * dm), rs = RS / ds, rm = RM / dm;
-        if (d < rs + rm) best = Math.max(best, flaeche(rs, rm, d));
-      }
-      feld[z * spalten + sp] = best;
+  return gitter(grad, ({ laenge, cb, sb, quer, hoch }) => {
+    let best = 0;
+    for (const { s, m, stern } of zeiten) {
+      const t = (stern + laenge) * GRAD, ct = Math.cos(t), st = Math.sin(t);
+      const sx = s[0] - quer * ct, sy = s[1] - quer * st, sz = s[2] - hoch, ds = Math.sqrt(sx * sx + sy * sy + sz * sz);
+      if (sx * cb * ct + sy * cb * st + sz * sb < -0.0145 * ds) continue; // Sonne unter dem Horizont
+      const mx = m[0] - quer * ct, my = m[1] - quer * st, mz = m[2] - hoch, dm = Math.sqrt(mx * mx + my * my + mz * mz);
+      const kx = sy * mz - sz * my, ky = sz * mx - sx * mz, kz = sx * my - sy * mx;
+      const d = Math.sqrt(kx * kx + ky * ky + kz * kz) / (ds * dm), rs = RS / ds, rm = RM / dm;
+      if (d < rs + rm) best = Math.max(best, flaeche(rs, rm, d));
     }
-  }
-  return { grad, spalten, zeilen, feld };
+    return best;
+  });
 }
 
-// Wo eine Mondfinsternis zu sehen ist: 0 nicht, 1 zum Teil, 2 von Anfang bis Ende. Gezählt wird der Kernschatten, wenn es einen gibt.
-export function mondgitter(swe, f, grad = 2) {
-  const [a, b] = f.kontakte.kern ?? f.kontakte.halb;
-  const orte = [0, 0.25, 0.5, 0.75, 1].map((t) => {
-    const jd = a + (b - a) * t, m = ergebnis(swe.calc_ut(jd, MOND, swe.SEFLG_SWIEPH | swe.SEFLG_EQUATORIAL)).xx;
-    return { dekl: m[1] * GRAD, laenge: (m[0] - swe.sidtime(jd) * 15) * GRAD, grenze: ERDE / m[2] };
+// Wo ein Himmelskörper zwischen a und b über dem Horizont steht: 0 nie, 1 zum Teil, 2 die ganze Zeit
+export function sichtgitter(swe, nr, a, b, grad = 2) {
+  const orte = Array.from({ length: 9 }, (_, i) => {
+    const jd = a + ((b - a) * i) / 8, x = ergebnis(swe.calc_ut(jd, nr, swe.SEFLG_SWIEPH | swe.SEFLG_EQUATORIAL)).xx;
+    return { sd: Math.sin(x[1] * GRAD), cd: Math.cos(x[1] * GRAD), laenge: x[0] - swe.sidtime(jd) * 15, grenze: ERDE / x[2] - 0.0145 };
   });
-  const spalten = 360 / grad, zeilen = 180 / grad, feld = new Float32Array(spalten * zeilen);
-  for (let z = 0; z < zeilen; z++) for (let sp = 0; sp < spalten; sp++) {
-    const breite = (90 - (z + 0.5) * grad) * GRAD, laenge = (-180 + (sp + 0.5) * grad) * GRAD;
-    const oben = orte.filter((o) => Math.sin(breite) * Math.sin(o.dekl) + Math.cos(breite) * Math.cos(o.dekl) * Math.cos(laenge - o.laenge) > o.grenze - 0.0145).length;
-    feld[z * spalten + sp] = oben === orte.length ? 2 : oben ? 1 : 0;
-  }
-  return { grad, spalten, zeilen, feld };
+  return gitter(grad, ({ laenge, cb, sb }) => {
+    const oben = orte.filter((o) => sb * o.sd + cb * o.cd * Math.cos((laenge - o.laenge) * GRAD) > o.grenze).length;
+    return oben === orte.length ? 2 : oben ? 1 : 0;
+  });
 }
+
+// Wo eine Mondfinsternis zu sehen ist, wie sichtgitter. Gezählt wird der Kernschatten, wenn es einen gibt.
+export const mondgitter = (swe, f, grad) => sichtgitter(swe, MOND, ...(f.kontakte.kern ?? f.kontakte.halb), grad);
