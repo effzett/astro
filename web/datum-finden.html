@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Datum finden: Wann stehen die Planeten so?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="js/datum-finden.js"></script>
+</head>
+<body>
+<nav aria-label="Seiten">
+  <a href="./">Planetenstand</a>
+  <a href="konstellationen.html">Konstellationen</a>
+  <a href="datum-finden.html" aria-current="page">Datum finden</a>
+</nav>
+<main class="listenseite">
+  <header>
+    <div class="titel"><h1>Datum finden</h1><p id="version" class="version"></p></div>
+    <p class="datum">Wann stehen die Planeten so?</p>
+    <p class="leise">Alle Bedingungen müssen gleichzeitig erfüllt sein. Ein Treffer ist ein zusammenhängender Zeitraum; sein Datum ist der Zeitpunkt, an dem die erste Bedingung am besten erfüllt ist.</p>
+  </header>
+
+  <form id="suche">
+    <fieldset id="felder" disabled>
+      <legend class="nur-vorlesen">Bedingungen und Zeitraum</legend>
+      <div id="bedingungen"></div>
+      <div class="reihe"><button type="button" id="mehrbedingung">Bedingung hinzufügen</button></div>
+      <div class="reihe">
+        <div class="paar">
+          <label>Von Jahr <input id="von" type="number" min="1" max="17000" required></label>
+          <label>Zählung <select id="vonaera"><option value="n">n. Chr.</option><option value="v">v. Chr.</option></select></label>
+        </div>
+        <div class="paar">
+          <label>Bis Jahr <input id="bis" type="number" min="1" max="17000" required></label>
+          <label>Zählung <select id="bisaera"><option value="n">n. Chr.</option><option value="v">v. Chr.</option></select></label>
+        </div>
+      </div>
+    </fieldset>
+    <p id="umfang" class="leise"></p>
+    <div class="reihe">
+      <button type="submit" id="los" disabled>Suchen</button>
+      <button type="button" id="abbrechen" hidden>Abbrechen</button>
+      <progress id="fortschritt" max="1" value="0" aria-label="Fortschritt der Suche" hidden></progress>
+    </div>
+  </form>
+  <p id="meldung" class="meldung" role="alert"></p>
+
+  <section id="ergebnis" aria-label="Ergebnis" hidden>
+    <p id="gesucht" class="gesucht"></p>
+    <p id="anzahl" class="anzahl" role="status"></p>
+    <div id="liste">
+      <label class="sortierung">Reihenfolge <select id="sort"><option value="datum">Nach Datum</option><option value="beste">Beste zuerst</option></select></label>
+      <div class="tabelle">
+        <table>
+          <caption>Ein Klick auf das Datum zeigt die Planeten an diesem Tag.</caption>
+          <thead><tr id="kopf"></tr></thead>
+          <tbody id="treffer"></tbody>
+        </table>
+      </div>
+      <button type="button" id="mehr" hidden></button>
+    </div>
+  </section>
+
+  <section class="beispiele" aria-label="Beispiele">
+    <p>Zum Ausprobieren:</p>
+    <ul>
+      <li><a href="#b=himmel:venus,jupiter:0:0.1&amp;von=1900&amp;bis=2100">Venus ganz nah bei Jupiter, 1900 bis 2100</a></li>
+      <li><a href="#b=raum:erde,mars:0:0.373&amp;von=1900&amp;bis=2300">Mars so nah wie im August 2003, 1900 bis 2300</a></li>
+      <li><a href="#b=gruppe:mars,jupiter,saturn:0:5&amp;b=sonnenabstand:mars,jupiter,saturn:20:180&amp;von=1201&amp;bis=2399">Mars, Jupiter und Saturn beisammen und weit genug von der Sonne, 1201 bis 2399</a></li>
+      <li><a href="#b=laenge:jupiter:285:295&amp;b=laenge:saturn:289:299&amp;von=-2999&amp;bis=0">Jupiter um 290° und Saturn um 294°, 3000 bis 1 v. Chr.</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>„Am besten“ heißt: Beginnt der Bereich der ersten Bedingung bei 0, zählt der kleinste Wert. Reicht er bis zum Höchstwert, zählt der größte, sonst der Wert, der der Mitte am nächsten kommt. Treffer, die kürzer als rund 7 Minuten dauern, können fehlen.</p>
+    <p>Alle Zeiten in Terrestrischer Zeit (TT); in fernen Jahrhunderten weicht sie um Stunden bis Tage von der Uhrzeit nach der Erddrehung ab. Bis 4. Oktober 1582 gilt der julianische Kalender. Gerechnet wird in diesem Browser für den Erdmittelpunkt mit der Swiss Ephemeris, ohne Gewähr.</p>
+    <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>.</p>
+  </footer>
+</main>
+<noscript>Diese Seite rechnet im Browser und braucht dafür JavaScript.</noscript>
+</body>
+</html>

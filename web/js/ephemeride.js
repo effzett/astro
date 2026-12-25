@@ -34,15 +34,32 @@ export async function erstelleEphemeride(initSwe3, quelle) {
     namen.forEach((n) => geladen.add(n));
   }
 
-  function rechne(jd, nr, flags) {
-    const { retflag, xx, serr } = swe.calc(jd, nr, swe.SEFLG_SWIEPH | swe.SEFLG_SPEED | flags);
+  function kern(jd, nr, flags) {
+    const { retflag, xx, serr } = swe.calc(jd, nr, swe.SEFLG_SWIEPH | flags);
     if (retflag < 0) throw new Error(serr);
+    return xx;
+  }
+  function rechne(jd, nr, flags) {
+    const xx = kern(jd, nr, swe.SEFLG_SPEED | flags);
     return { laenge: xx[0], breite: xx[1], abstand: xx[2], vLaenge: xx[3], vBreite: xx[4], vAbstand: xx[5] };
   }
+
+  // Orte ohne Geschwindigkeit, für die Suche: doppelt so schnell
+  const nurOrt = (flags) => (jd, nr) => {
+    const [laenge, breite, abstand] = kern(jd, nr, flags);
+    return { laenge, breite, abstand };
+  };
 
   return {
     swe,
     bereitstellen,
+    // Zahl der Planetendateien, die für einen Zeitraum noch zu laden sind
+    fehlend: (jd, bis) => swe.ephe_file_names(jd - 1, bis + 1).filter((n) => !geladen.has(n)).length,
+    ort: {
+      himmel: nurOrt(0), // scheinbar, von der Erde aus
+      raum: nurOrt(swe.SEFLG_TRUEPOS), // geometrisch, von der Erde aus
+      sonne: nurOrt(swe.SEFLG_HELCTR | swe.SEFLG_TRUEPOS), // geometrisch, von der Sonne aus
+    },
     // scheinbarer Ort von der Erde aus, Ekliptik und Äquinoktium des Datums
     geozentrisch: (jd, nr) => rechne(jd, nr, 0),
     // Ort und Geschwindigkeit für die Bahnlinien, ohne Nutation, die sonst die Geschwindigkeit stört;

@@ -61,6 +61,6 @@ export function nachbarn(zeilen, { jahr, monat, tag }) {
 
 const zahl = (stellen) => new Intl.NumberFormat("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
 const zwei = zahl(2), eine = zahl(1);
-// Unter 2° in Bogenminuten, sonst in Grad
-export const gradtext = (grad) => (grad >= 2 ? zwei.format(grad) + "°" : grad * 60 < 0.1 ? "unter 0,1′" : eine.format(grad * 60) + "′");
+// Unter 1° in Bogenminuten, sonst in Grad
+export const gradtext = (grad) => (grad >= 1 ? zwei.format(grad) + "°" : grad * 60 < 0.1 ? "unter 0,1′" : eine.format(grad * 60) + "′");
 export const schwelle = (grad) => `${String(grad).replace(".", ",")}°`;

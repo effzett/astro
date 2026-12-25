@@ -39,11 +39,11 @@ export function minima(f, von, bis, schritt, grenze) {
 }
 
 export const jupiterSaturn = (eph, von, bis, grenze = 3) =>
-  minima((jd) => winkelabstand(eph.geozentrisch(jd, 5), eph.geozentrisch(jd, 6)), von, bis, 4, grenze);
+  minima((jd) => winkelabstand(eph.ort.himmel(jd, 5), eph.ort.himmel(jd, 6)), von, bis, 4, grenze);
 
 // Merkur bis Saturn: je Gruppe der engste Zeitpunkt. Lücken bis 60 Tage gehören zur selben Gruppe.
 export function fuenfPlaneten(eph, von, bis, grenze = 30) {
-  const laenge = (jd, nr) => eph.geozentrisch(jd, nr).laenge;
+  const laenge = (jd, nr) => eph.ort.himmel(jd, nr).laenge;
   const f = (jd) => spanne([2, 3, 4, 5, 6].map((nr) => laenge(jd, nr)));
   const gruppen = [];
   for (let jd = von; jd <= bis; jd++) {
@@ -59,21 +59,26 @@ export function fuenfPlaneten(eph, von, bis, grenze = 30) {
     }
   }
   return gruppen.map((g) => {
+    // Die Spanne hat am Minimum einen Knick, deshalb zwei Raster statt einer Kurvenanpassung.
     let best = g;
-    for (let i = -100; i <= 100; i++) {
-      const jd = g.jd + i / 100;
-      if (jd < von || jd > bis) continue;
-      const wert = f(jd);
-      if (wert < best.wert) best = { jd, wert };
+    for (const schritt of [0.01, 0.0002]) {
+      const mitte = best.jd;
+      for (let i = -100; i <= 100; i++) {
+        const jd = mitte + i * schritt;
+        if (jd < von || jd > bis) continue;
+        const wert = f(jd);
+        if (wert < best.wert) best = { jd, wert };
+      }
     }
     return { jd: best.jd, wert: best.wert };
   });
 }
 
-// Zeile einer Liste: [jahr, monat, tag, stunde, grad], auf volle Stunden gerundet
+// Angezeigt wird die angebrochene Stunde. Runden würde 23.50 Uhr dem falschen Tag zuschlagen.
+export const anzeigestunde = (jd) => Math.floor((jd - tagesbeginn(jd)) * 24);
+
+// Zeile einer Liste: [jahr, monat, tag, stunde, grad]
 export function alsZeile(datumAusJd, { jd, wert }) {
-  const gerundet = Math.round(jd * 24) / 24 + 1e-6;
-  const tag = tagesbeginn(gerundet);
-  const d = datumAusJd(tag);
-  return [d.jahr, d.monat, d.tag, Math.floor((gerundet - tag) * 24), +wert.toFixed(5)];
+  const d = datumAusJd(tagesbeginn(jd));
+  return [d.jahr, d.monat, d.tag, anzeigestunde(jd), +wert.toFixed(5)];
 }

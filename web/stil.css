@@ -60,7 +60,6 @@ thead { color: var(--leise); }
 tbody tr { border-top: 1px solid var(--linie); }
 .beispiele { font-size: 14px; }
 .begegnung { margin-bottom: 12px; padding: 10px 0 0; border-top: 2px solid var(--ocker); }
-.begegnung[hidden] { display: none; }
 .begegnung p { margin: 0 0 8px; font-size: 14px; }
 .begegnung .reihe { align-items: center; }
 .begegnung button { font-size: 14px; }
@@ -69,13 +68,34 @@ button:disabled { opacity: .5; cursor: default; }
 .listenseite { display: block; }
 .listenseite > :not(footer) { max-width: 860px; }
 .listenseite .tabelle { max-width: 640px; }
-.listenseite td { white-space: nowrap; }
+.listenseite td, .listenseite tbody th { white-space: nowrap; }
 .paar { display: flex; gap: 8px; }
 .listenseite form { margin: 20px 0 12px; }
 #von, #bis { width: 104px; }
 .listenseite table { font-size: 16px; }
 .listenseite th, .listenseite td { padding-top: 6px; padding-bottom: 6px; }
 .listenseite tbody th { font-weight: 400; }
+.bedingung { margin: 0 0 14px; padding: 10px 0 0; border-top: 1px solid var(--linie); }
+.bedingung .reihe { margin-bottom: 6px; }
+.bedingung .hilfe { margin: 0; font-size: 14px; color: var(--leise); }
+.bedingung input[type=number] { width: 96px; }
+.auswahl { display: flex; flex-wrap: wrap; gap: 4px 16px; min-height: 40px; align-items: center; }
+.auswahl label { display: flex; align-items: center; gap: 6px; font-size: 16px; color: var(--tinte); cursor: pointer; }
+.auswahl input { width: 16px; height: 16px; margin: 0; accent-color: var(--tinte); }
+.einheit { align-self: end; line-height: 40px; }
+#umfang { min-height: 0; margin: 0 0 12px; }
+#suche { display: block; }
+progress { appearance: none; align-self: center; width: 220px; height: 12px; background: var(--feld); border: 1px solid var(--linie); border-radius: 6px; overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--feld); }
+progress::-webkit-progress-value { background: var(--ocker); }
+progress::-moz-progress-bar { background: var(--ocker); }
+[hidden] { display: none !important; }
+.gesucht { margin: 20px 0 4px; font-size: 20px; font-weight: 600; }
+.sortierung { justify-items: start; margin-bottom: 12px; }
+#ergebnis .tabelle { max-width: none; }
+#ergebnis thead th { vertical-align: bottom; }
+.beispiele ul { margin: 0; padding-left: 20px; }
+.beispiele p { margin: 24px 0 4px; }
 .anzahl { margin: 0 0 8px; }
 #mehr { margin-top: 16px; }
 .listenseite footer { margin-top: 32px; }
@@ -100,6 +120,6 @@ svg .grad { fill: var(--leise); font-size: 12px; }
 .uranus { fill: #7cc4c4; } .neptun { fill: #4566b5; }
 
 @media (max-width: 860px) {
-  nav { padding: 12px 14px 0; }
+  nav { padding: 12px 14px 0; gap: 4px 16px; }
   main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kopf" "bild" "seite" "band" "fuss"; grid-template-rows: none; padding: 18px 14px; }
 }

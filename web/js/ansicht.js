@@ -25,6 +25,7 @@ export const MASSSTAEBE = {
 
 export function zeichneDraufsicht(svg, staende, massstab) {
   const seite = svg.clientWidth, m = seite / 2;
+  if (!seite) return; // noch nicht im Bild
   const aussen = m - 30, feld = aussen - 14;
   const { f, max } = MASSSTAEBE[massstab];
   svg.setAttribute("viewBox", `${-m} ${-m} ${seite} ${seite}`);
@@ -76,6 +77,7 @@ export function zeichneDraufsicht(svg, staende, massstab) {
 
 // Band ±10° um die Ekliptik, wie am Nordhimmel gesehen: Länge wächst nach links.
 export function zeichneBand(svg, staende) {
+  if (!svg.clientWidth) return;
   const breite = svg.clientWidth, proGrad = breite / 360, halb = 10 * proGrad;
   const koerper = staende.filter((s) => s.geo);
   const breiten = koerper.map((s) => textbreite(s.k.name, svg) + 8);

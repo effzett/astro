@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.2.0 ist veröffentlicht, ihr Einbau in die Website steht noch aus. Unter <https://zenmeister.de/astro/> läuft 0.1.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.2.0 ist veröffentlicht. Der erste Umfang ist fertig gebaut und wird 0.3.0. Unter <https://zenmeister.de/astro/> läuft 0.1.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -52,7 +52,7 @@ Webhosting geprüft am 25.12.2026 mit der eingebauten Seite, Version 0.1.0 (25e0
 
 - Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“.
 - Treffer einer Suche verlinken auf den Planetenstand mit passendem Datum und passender Auswahl.
-- Die Leiste gibt es seit der zweiten Funktion. „Datum finden“ kommt hinein, sobald es die Seite gibt.
+- Die Leiste steht auf allen drei Seiten.
 
 ## Stand der zweiten Seite „Konstellationen“ (seit 0.2.0, 25.12.2026)
 
@@ -63,19 +63,26 @@ Webhosting geprüft am 25.12.2026 mit der eingebauten Seite, Version 0.1.0 (25e0
 - Die Suche steckt in `web/js/suche.js`, damit die eigene Suche im Browser sie später mitbenutzt.
 - Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
 
-## Ausbau der Suche (angenommen 25.12.2026)
+## Stand der dritten Seite „Datum finden“ (gebaut 25.12.2026, noch nicht veröffentlicht)
 
-1. Fertige Listen, Sprung zur Karte, Blättern: gebaut
-2. Eigene Suche: ein Paar mit drei Arten von Abstand (Winkel am Himmel, Winkel um die Sonne, Entfernung im Raum, dort auch mit der Erde) oder eine Gruppe; Zeitraum; auf Wunsch Mindestabstand zur Sonne. Braucht Fortschrittsanzeige und Abbruch. Mit Mond den Zeitraum begrenzen.
-3. Mehrere Bedingungen, die gleichzeitig gelten. „Datum finden“ kann dieselbe Maske nutzen, ergänzt um „Planet steht bei x Grad“.
+- Eigene Suche mit bis zu vier Bedingungen, die gleichzeitig gelten müssen. Arten: Winkel am Himmel, Gruppe am Himmel, Ort in der Ekliptik, Abstand von der Sonne am Himmel, Winkel um die Sonne, Entfernung im Raum. Jede hat einen Bereich von/bis.
+- Damit ist der erste Umfang vollständig: Vorgegebene Planetenstände sind Bedingungen der Art „Ort in der Ekliptik“.
+- Ein Treffer ist ein zusammenhängender Zeitraum. Sein Datum ist der Zeitpunkt, an dem die **erste** Bedingung am besten erfüllt ist: Bereich ab 0 → kleinster Wert, Bereich bis zum Höchstwert → größter, sonst nächster an der Mitte.
+- Adresse: `datum-finden.html#b=himmel:jupiter,saturn:0:1&b=sonnenabstand:jupiter,saturn:20:180&von=1900&bis=2100`. Sie startet die Suche gleich, außer es wären mehr als 10 Planetendateien zu laden; dann wartet sie auf den Knopf.
+- Die Karte bekommt die Bedingungen in der Adresse mit und sucht „Voriger Treffer“ und „Nächster Treffer“ selbst.
+- Fortschritt, Abbruch und eine Grenze von 5000 Treffern, vor allem wegen des Mondes.
 
-Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und kleinster Winkel stehen deshalb im Text neben der Karte.
+Verfahren (`web/js/finde.js`, `web/js/bedingungen.js`): Für jeden Himmelskörper ist die höchste Geschwindigkeit bekannt, gemessen über den ganzen Zeitraum der Daten, mit mindestens 5 % Aufschlag. Liegt ein Wert um d außerhalb, kann die Bedingung frühestens nach d geteilt durch diese Geschwindigkeit erfüllt sein; so weit springt die Suche. Übersehen werden kann nur, was kürzer als 0,005 Tage dauert. Ein Test vergleicht mit einer Vollsuche in kleinen Schritten, ein anderer prüft die Geschwindigkeiten in Stichproben.
+
+Rechenzeiten über den ganzen Zeitraum in Node: Jupiter–Saturn unter 1° 9 s, Fünfergruppe unter 15° 13 s, Merkur–Venus unter 0,1° 63 s.
+
+Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und Werte stehen deshalb im Text neben der Karte. Angezeigt wird die angebrochene Stunde, nicht die gerundete, damit das Datum auch kurz vor Mitternacht stimmt.
 
 ## Offen
 
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Test in Safari und Firefox
-- Einbau von 0.2.0 unter `zenmeister.de/astro/`; neue Planetendateien sind nicht nötig
+- 0.3.0 veröffentlichen und unter `zenmeister.de/astro/` einbauen; neue Planetendateien sind nicht nötig. 0.2.0 kann übersprungen werden.
 
 ## GitHub-Zugang (getestet am 24.12.2026)
 
@@ -160,7 +167,8 @@ Ergebnisse, die eine Suche wiederfinden muss:
 - **Jupiter–Saturn dreifach** 7 v. Chr. (kleinster Winkelabstand): 29. Mai 59,1′; 30. September 58,5′; 5. Dezember 63,2′
 - **Nächste sehr enge Jupiter–Saturn-Begegnung:** 15. März 2080, 6,0′
 - **Jupiter–Saturn im ganzen Zeitraum der Daten** (gezählt 25.12.2026, Minima des Winkelabstands): 1511 Begegnungen mit zusammen 2368 Minima unter 3°; davon 1221 unter 1°, 518 unter 0,5°, 100 unter 0,1°. Rechenzeit in Node 29 s bei 4 Tagen Schrittweite.
-- **Gruppen Merkur bis Saturn im ganzen Zeitraum** (gezählt 25.12.2026, stundengenau, Spanne in Länge): 851 unter 30°, 108 unter 15°, 39 unter 10°, 5 unter 5°. Die engsten: 5. Januar 6728, 9 h TT (2,95°), 24. Januar 5874, 7 h TT (2,95°), 27. Februar 1953 v. Chr., 11 h TT (4,31°). Nur um 0 h gerechnet sind die Werte größer, 1953 v. Chr. 4,36°.
+- **Gruppen Merkur bis Saturn im ganzen Zeitraum** (gezählt 25.12.2026, stundengenau, Spanne in Länge): 851 unter 30°, 108 unter 15°, 39 unter 10°, 5 unter 5°. Die engsten: 5. Januar 6728, 8 h TT (2,95°), 24. Januar 5874, 6 h TT (2,95°), 27. Februar 1953 v. Chr., 11 h TT (4,31°). Nur um 0 h gerechnet sind die Werte größer, 1953 v. Chr. 4,36°.
+- **Mars am nächsten**, 1900–2299, unter 0,3729 AE: 22. August 1924, 27. August 2003, 24. August 2208, 28. August 2287 (0,37225 AE)
 - **Venus zieht vor Jupiter vorbei:** 22. November 2065, kleinster Abstand der Mittelpunkte 0,24′
 - **Transite vor der Sonne:** Merkur 13. November 2032, Venus 11. Dezember 2117
 - **Totale Sonnenfinsternis in Hannover** (52,37° N, 9,73° O): 7. Oktober 2135, davor zuletzt 1433
@@ -178,4 +186,4 @@ Ergebnisse, die eine Suche wiederfinden muss:
 
 ## Nächster Schritt
 
-Die eigene Suche, Schritt 2 im Ausbau der Suche.
+0.3.0 veröffentlichen, einbauen, in Safari und Firefox ansehen. Danach aus den Ideen für später wählen.

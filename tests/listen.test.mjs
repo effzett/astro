@@ -41,11 +41,11 @@ test("frisch gerechnet kommt für 1200 bis 2400 dasselbe heraus", async () => {
     });
   }
 });
-test("Stunden werden über Mitternacht hinweg gerundet", async () => {
+test("angezeigt wird die angebrochene Stunde, 23.59 Uhr bleibt am selben Tag", async () => {
   const { swe } = await ephemeride();
   const zeile = (jd) => alsZeile((t) => datumAusJd(swe, t), { jd, wert: 1 });
-  assert.deepEqual(zeile(2461399.499), [2026, 12, 25, 0, 1]);
-  assert.deepEqual(zeile(2461398.5 + 13.6 / 24), [2026, 12, 24, 14, 1]);
+  assert.deepEqual(zeile(2461399.499), [2026, 12, 24, 23, 1]);
+  assert.deepEqual(zeile(2461398.5 + 13.6 / 24), [2026, 12, 24, 13, 1]);
 });
 test("Spanne über den Frühlingspunkt hinweg", () => {
   assert.equal(spanne([350, 10, 355]), 20);
@@ -74,4 +74,5 @@ test("Winkel als Text", () => {
   assert.equal(gradtext(0.10027), "6,0′");
   assert.equal(gradtext(0.0002), "unter 0,1′");
   assert.equal(gradtext(4.31373), "4,31°");
+  assert.equal(gradtext(1.05415), "1,05°");
 });

@@ -1,9 +1,12 @@
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
+import { bedingungstext, kurzname, liesSuche, schreibeSuche, werttext } from "./bedingungen.js";
 import { erstelleEphemeride, KOERPER } from "./ephemeride.js";
+import { dauertext, nachbartreffer, trefferAmTag, zeitraum } from "./finde.js";
 import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, plusJahre, tagesbeginn, tagtext } from "./kalender.js";
 import { liesAdresse, schreibeAdresse } from "./adresse.js";
 import { filtere, gradtext, ladeListe, LISTEN, liesWahl, nachbarn, schreibeWahl, schwelle } from "./listen.js";
 import { zeichneBand, zeichneDraufsicht } from "./ansicht.js";
+import { anzeigestunde } from "./suche.js";
 import { VERSION } from "./version.js";
 
 const $ = (id) => document.getElementById(id);
@@ -21,6 +24,7 @@ const ausgeblendet = new Set();
 
 let eph, jd, staende, laeuft = false, lauf = 0;
 let wahl = null, treffer = null; // Liste, aus der die Karte aufgerufen wurde
+let suche = null, beschrieben = NaN; // Suche, aus der sie aufgerufen wurde, und der Tag, zu dem ihr Text gehört
 
 const melde = (text = "") => { $("meldung").textContent = text; };
 
@@ -71,11 +75,12 @@ async function zeige(neu) {
 }
 
 function merkeAdresse() {
-  history.replaceState(null, "", schreibeAdresse(datumAusJd(eph.swe, jd), [...ausgeblendet]) + (wahl ? "&" + schreibeWahl(wahl) : ""));
+  history.replaceState(null, "", schreibeAdresse(datumAusJd(eph.swe, jd), [...ausgeblendet]) + (wahl ? "&" + schreibeWahl(wahl) : suche ? "&" + schreibeSuche(suche) : ""));
 }
 
 function zeigeBegegnung() {
-  $("begegnung").hidden = !(wahl && treffer);
+  $("begegnung").hidden = !(wahl && treffer) && !suche;
+  if (suche) return beschreibeTreffer();
   if ($("begegnung").hidden) return;
   const { titel, mass } = LISTEN[wahl.liste];
   const { vorige, genau, naechste, platz } = nachbarn(treffer, datumAusJd(eph.swe, jd));
@@ -89,14 +94,66 @@ function zeigeBegegnung() {
   $("zurliste").href = "konstellationen.html#" + schreibeWahl(wahl);
 }
 
+const sucheZeitraum = () => zeitraum(eph.swe, suche.von, suche.bis);
+// Rechnet weiter, solange nichts anderes gewählt wird, und lässt dem Browser dabei Luft.
+const solange = (gilt) => async () => { await new Promise((weiter) => setTimeout(weiter)); return gilt(); };
+
+function richteSucheEin() {
+  beschrieben = NaN;
+  if (!suche) return;
+  $("vorige").textContent = "Voriger Treffer";
+  $("naechste").textContent = "Nächster Treffer";
+  $("vorige").disabled = $("naechste").disabled = false;
+  $("zurliste").href = "datum-finden.html#" + schreibeSuche(suche);
+}
+
+async function beschreibeTreffer() {
+  if (laeuft) {
+    beschrieben = NaN;
+    $("begegnungstext").textContent = "Gesucht: " + suche.bedingungen.map(bedingungstext).join("; ") + ".";
+    return;
+  }
+  const tag = tagesbeginn(jd), s = suche;
+  if (tag === beschrieben) return;
+  beschrieben = tag;
+  const gilt = () => beschrieben === tag && suche === s;
+  $("begegnungstext").textContent = "Treffer wird gesucht";
+  try {
+    const t = await trefferAmTag(eph, s.bedingungen, tag, sucheZeitraum(), solange(gilt));
+    if (!gilt()) return;
+    const bester = t && tagesbeginn(t.best);
+    $("begegnungstext").textContent = !t ? "An diesem Tag sind nicht alle Bedingungen erfüllt."
+      : bester !== tag ? `Teil eines Treffers, der am ${datumstext(eph.swe, bester)} am besten ist. Dauer: ${dauertext(t)}.`
+      : `Treffer um ${anzeigestunde(t.best)} h TT: ${s.bedingungen.map((b, i) => `${kurzname(b)} ${werttext(b, t.werte[i])}`).join("; ")}. Dauer: ${dauertext(t)}.`;
+  } catch (fehler) {
+    if (gilt()) $("begegnungstext").textContent = fehler.message;
+  }
+}
+
+function blaettereSuche(richtung) {
+  springe(async (gilt) => {
+    const vorwaerts = richtung === "naechste", s = suche;
+    $("begegnungstext").textContent = "Suche läuft";
+    beschrieben = NaN;
+    const t = await nachbartreffer(eph, s.bedingungen, tagesbeginn(jd), vorwaerts ? 1 : -1, sucheZeitraum(), solange(gilt));
+    if (!gilt()) return;
+    if (t) return tagesbeginn(t.best);
+    beschreibeTreffer();
+    throw new RangeError(`${vorwaerts ? "Danach" : "Davor"} kommt im gesuchten Zeitraum kein Treffer mehr.`);
+  });
+}
+
 function blaettere(richtung) {
+  if (suche) return blaettereSuche(richtung);
   springe(() => jdAusDatum(eph.swe, ...nachbarn(treffer, datumAusJd(eph.swe, jd))[richtung].slice(0, 3)));
 }
 
 async function nimmListe() {
   const neu = wahl = liesWahl(location.hash);
+  suche = neu ? null : liesSuche(location.hash);
   treffer = null;
-  zeigeBegegnung();
+  richteSucheEin();
+  if (!suche) zeigeBegegnung();
   if (!neu) return;
   try {
     const zeilen = filtere(await ladeListe(neu.liste), neu);
@@ -118,8 +175,9 @@ async function springe(ziel) {
   halte();
   const meiner = lauf;
   try {
-    const neu = ziel();
     melde();
+    const neu = await ziel(() => meiner === lauf);
+    if (meiner !== lauf) return;
     await eph.bereitstellen(neu);
     if (meiner !== lauf) return; // inzwischen wurde etwas anderes gewählt
     await zeige(neu);

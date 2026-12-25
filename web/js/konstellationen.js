@@ -1,6 +1,7 @@
 import { schreibeAdresse } from "./adresse.js";
-import { astronomischesJahr, historischesJahr, tagtext } from "./kalender.js";
+import { tagtext } from "./kalender.js";
 import { filtere, gradtext, ladeListe, LISTEN, liesWahl, schreibeWahl, schwelle, SEITENLAENGE } from "./listen.js";
+import { liesZeitraum, zeigeZeitraum } from "./zeitfelder.js";
 import { VERSION } from "./version.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,12 +18,7 @@ function zeigeWahl() {
   $("liste").value = wahl.liste;
   $("unter").replaceChildren(...schwellen.map((s) => new Option(`unter ${schwelle(s)}`, s)));
   $("unter").value = wahl.unter;
-  for (const ende of ["von", "bis"]) {
-    if (wahl[ende] === null) { $(ende).value = ""; continue; }
-    const h = historischesJahr(wahl[ende]);
-    $(ende).value = h.jahr;
-    $(ende + "aera").value = h.vChr ? "v" : "n";
-  }
+  zeigeZeitraum(wahl.von, wahl.bis);
   $("sort").value = wahl.sort;
 }
 
@@ -62,22 +58,13 @@ function setze(neu) {
   zeige();
 }
 
-function jahrAus(ende) {
-  const text = $(ende).value.trim();
-  if (!text && !$(ende).validity.badInput) return null;
-  const jahr = Number(text);
-  if (!text || !Number.isInteger(jahr) || jahr < 1 || jahr > 17000) throw new RangeError("Als Jahr gilt eine ganze Zahl von 1 bis 17000. Ein leeres Feld lässt das Ende offen.");
-  return astronomischesJahr(jahr, $(ende + "aera").value === "v");
-}
-
 function ausFormular(e) {
   if (e.target.id === "liste") {
     wahl = { ...wahl, liste: $("liste").value, unter: LISTEN[$("liste").value].vorgabe, zeige: SEITENLAENGE };
     zeigeWahl();
   }
   try {
-    const von = jahrAus("von"), bis = jahrAus("bis");
-    if (von !== null && bis !== null && von > bis) throw new RangeError("Der Zeitraum endet vor seinem Anfang.");
+    const [von, bis] = liesZeitraum();
     setze({ unter: Number($("unter").value), von, bis, sort: $("sort").value, zeige: SEITENLAENGE });
   } catch (fehler) {
     $("meldung").textContent = fehler.message;

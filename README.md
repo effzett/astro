@@ -1,6 +1,6 @@
 # Astro
 
-Astronomische Berechnungen, die vollständig im Browser laufen. Die Seite „Planetenstand“ zeigt die Planeten in der Ekliptik zu einem beliebigen Datum zwischen 13000 v. Chr. und 16997 n. Chr.: von oben auf das Sonnensystem gesehen und als Band am Himmel. „Konstellationen“ listet enge Begegnungen von Jupiter und Saturn und enge Gruppen der fünf hellen Planeten; jeder Treffer führt auf den Planetenstand dieses Tages.
+Astronomische Berechnungen, die vollständig im Browser laufen. Die Seite „Planetenstand“ zeigt die Planeten in der Ekliptik zu einem beliebigen Datum zwischen 13000 v. Chr. und 16997 n. Chr.: von oben auf das Sonnensystem gesehen und als Band am Himmel. „Konstellationen“ listet enge Begegnungen von Jupiter und Saturn und enge Gruppen der fünf hellen Planeten; jeder Treffer führt auf den Planetenstand dieses Tages. „Datum finden“ sucht mit bis zu vier eigenen Bedingungen, etwa Winkel, Entfernung oder Ort in der Ekliptik.
 
 ## Loslegen
 
@@ -32,7 +32,7 @@ Die Listen in `web/listen/` sind vorausgerechnet und liegen im Git. Nach Änderu
 | `web/listen/` | vorausgerechnete Begegnungen, erzeugt von `werkzeuge/listen.mjs` |
 | `werkzeuge/` | Skripte hinter den `make`-Zielen |
 | `daten/ephe.sha256` | Prüfsummen der Planetendateien |
-| `tests/` | Tests für Rechnung, Kalender, Listen und Zeichnung |
+| `tests/` | Tests für Rechnung, Kalender, Listen, Suche und Zeichnung |
 | `PROJEKT.md` | Stand, Entscheidungen und Referenzwerte |
 
 ## Lizenz
