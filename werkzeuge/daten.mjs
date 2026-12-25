@@ -17,13 +17,29 @@ const gesamt = offen.length;
 const summe = (daten) => createHash("sha256").update(daten).digest("hex");
 let geladen = 0;
 
+// Aussetzer des Servers (Netzfehler, HTTP 429 und 5xx) werden bis zu viermal mit wachsender Pause wiederholt.
+async function lade(name) {
+  for (let versuch = 1; ; versuch++) {
+    let grund;
+    try {
+      const antwort = await fetch(QUELLE + name);
+      if (antwort.ok) return Buffer.from(await antwort.arrayBuffer());
+      grund = new Error(`${name}: HTTP ${antwort.status}`);
+      if (antwort.status !== 429 && antwort.status < 500) versuch = Infinity;
+    } catch (fehler) {
+      grund = fehler;
+    }
+    if (versuch > 4) throw grund;
+    console.log(`${grund.message}, neuer Versuch in ${2 ** versuch} s`);
+    await new Promise((weiter) => setTimeout(weiter, 1000 * 2 ** versuch));
+  }
+}
+
 async function hole([soll, name]) {
   const datei = new URL(name, ZIEL);
   const alt = await readFile(datei).catch(() => null);
   if (alt && summe(alt) === soll) return;
-  const antwort = await fetch(QUELLE + name);
-  if (!antwort.ok) throw new Error(`${name}: HTTP ${antwort.status}`);
-  const daten = Buffer.from(await antwort.arrayBuffer());
+  const daten = await lade(name);
   if (summe(daten) !== soll) throw new Error(`${name}: Prüfsumme stimmt nicht, Datei verworfen`);
   const teil = new URL(name + ".teil", ZIEL);
   await writeFile(teil, daten);

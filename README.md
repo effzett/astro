@@ -14,7 +14,7 @@ make test
 
 `make` ohne Ziel zeigt alle Abläufe.
 
-Die Listen in `web/listen/` sind vorausgerechnet und liegen im Git. Nach Änderungen an der Suche rechnet `node werkzeuge/listen.mjs` sie neu; das dauert rund zwei Minuten und braucht alle Planetendateien.
+Die Listen in `web/listen/` sind vorausgerechnet und liegen im Git. Nach Änderungen an der Suche rechnet `make listen` sie neu; das dauert rund zwei Minuten und braucht alle Planetendateien.
 
 ## Auf die Website bringen
 

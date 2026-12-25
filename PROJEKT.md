@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.1.0 ist die erste Veröffentlichung und läuft unter <https://zenmeister.de/astro/>. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.2.0 ist veröffentlicht, ihr Einbau in die Website steht noch aus. Unter <https://zenmeister.de/astro/> läuft 0.1.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -29,7 +29,7 @@ Besonders interessant sind Planetenkonstellationen weit außerhalb der Jahre 120
 
 - Release: Ein Tag wie `v0.1.0` startet die Tests; nur wenn sie bestehen, baut die Action das ZIP. `make release VERSION=0.1.0` setzt Version und Tag und pusht.
 - Ephemeridendaten liegen nicht im Git. `make daten` holt sie mit Prüfsumme (`daten/ephe.sha256`), ausgeliefert werden sie getrennt vom Programm nach `astro/ephe/`.
-- `make`-Ziele: `daten`, `daten-test`, `serve`, `test`, `paket`, `release`, `aufraeumen`
+- `make`-Ziele: `daten`, `daten-test`, `listen`, `serve`, `test`, `paket`, `release`, `aufraeumen`
 
 ## Stand der ersten Seite
 
@@ -54,10 +54,10 @@ Webhosting geprüft am 25.12.2026 mit der eingebauten Seite, Version 0.1.0 (25e0
 - Treffer einer Suche verlinken auf den Planetenstand mit passendem Datum und passender Auswahl.
 - Die Leiste gibt es seit der zweiten Funktion. „Datum finden“ kommt hinein, sobald es die Seite gibt.
 
-## Stand der zweiten Seite „Konstellationen“ (gebaut 25.12.2026, noch nicht veröffentlicht)
+## Stand der zweiten Seite „Konstellationen“ (seit 0.2.0, 25.12.2026)
 
 - Zwei fertige Listen über den ganzen Zeitraum: „Jupiter bei Saturn“ (Winkelabstand unter 3°) und „Merkur bis Saturn“ (Spanne in Länge unter 30°). Filter für Winkel und Zeitraum, Reihenfolge nach Enge oder Datum, je 50 Treffer.
-- Die Listen sind vorausgerechnet (`node werkzeuge/listen.mjs`, rund 2 Minuten) und liegen in `web/listen/`. Zeile: `[jahr, monat, tag, stunde, grad]`, Jahre astronomisch, Zeit TT. Ein Test rechnet 1201–2399 neu und vergleicht.
+- Die Listen sind vorausgerechnet (`make listen`, rund 2 Minuten) und liegen in `web/listen/`. Zeile: `[jahr, monat, tag, stunde, grad]`, Jahre astronomisch, Zeit TT. Ein Test rechnet 1201–2399 neu und vergleicht.
 - Die Auswahl steht in der Adresse: `konstellationen.html#liste=fuenf-planeten&unter=10&von=-1999&bis=-999&sort=datum`. Vorgaben fehlen darin.
 - Jeder Treffer führt auf den Planetenstand und nimmt diese Auswahl mit. Dort blättern „Vorige“ und „Nächste“ nach Datum durch die gefilterte Liste, „Zur Liste“ führt zurück.
 - Die Suche steckt in `web/js/suche.js`, damit die eigene Suche im Browser sie später mitbenutzt.
@@ -75,7 +75,7 @@ Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und kleinster Winkel stehen 
 
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Test in Safari und Firefox
-- `make listen` als Ziel im `Makefile` ergänzen (macht der Betreiber, siehe GitHub-Zugang); bis dahin `node werkzeuge/listen.mjs`
+- Einbau von 0.2.0 unter `zenmeister.de/astro/`; neue Planetendateien sind nicht nötig
 
 ## GitHub-Zugang (getestet am 24.12.2026)
 
@@ -178,4 +178,4 @@ Ergebnisse, die eine Suche wiederfinden muss:
 
 ## Nächster Schritt
 
-Version 0.2.0 veröffentlichen und einbauen. Danach die eigene Suche, Schritt 2 im Ausbau der Suche.
+Die eigene Suche, Schritt 2 im Ausbau der Suche.

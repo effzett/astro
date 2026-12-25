@@ -33,3 +33,7 @@ release: test ## Version setzen, taggen, pushen: make release VERSION=0.1.0
 
 aufraeumen: ## Gebautes und installierte Pakete löschen, Planetendateien behalten
 	rm -rf dist node_modules
+
+.PHONY: listen
+listen: node_modules/.fertig daten ## Listen der Konstellationen neu rechnen (rund 2 Minuten)
+	node werkzeuge/listen.mjs
