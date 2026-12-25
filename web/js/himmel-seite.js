@@ -2,19 +2,18 @@ import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { schreibeAdresse, liesAdresse } from "./adresse.js";
 import { erstelleEphemeride } from "./ephemeride.js";
 import { AM_HIMMEL, erstelleHimmel, mondphase, naechstePhasen, PHASEN, phasenname, richtungstext, STUFEN } from "./himmel.js";
-import { zeichneHorizont, zeichneJahr, zeichneKarte, zeichneMond, zeichneTag } from "./himmelsbilder.js";
+import { zeichneHorizont, zeichneJahr, zeichneMond, zeichneTag } from "./himmelsbilder.js";
 import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, tagesbeginn } from "./kalender.js";
-import { koordinaten, ladeOrte, liesOrt, naechsteStadt, schreibeOrt, sucheOrt, VORGABE } from "./orte.js";
-import { dauer, gueltigeZone, lokal, tagesgrenzen, uhrzeit, versatz, weltzeit } from "./ortszeit.js";
+import { erstelleOrtswahl } from "./ortswahl.js";
+import { dauer, lokal, tagesgrenzen, uhrzeit, weltzeit } from "./ortszeit.js";
 import { VERSION } from "./version.js";
 
 const $ = (id) => document.getElementById(id);
-const LUFT = { hoehe: 0, druck: 1013.25, temp: 10 };
 const ZWEI = ["sonne", "mond"]; // stehen ohne weitere Wahl in den Bildern
 
-let eph, orte, zoneBei, land, lauf = 0, bilder = null;
-// tag: julianischer Tag des Kalendertags am Ort. zeit: null (Zone des Ortes) oder ausdrücklich gewählt
-let zustand = { tag: null, ort: VORGABE, zeit: null, ...LUFT, zeige: ZWEI };
+let eph, ortswahl, lauf = 0, bilder = null;
+// tag: julianischer Tag des Kalendertags am Ort; dazu die Angaben aus ortswahl.js
+let zustand = { tag: null, zeige: ZWEI };
 
 const melde = (text = "") => { $("meldung").textContent = text; };
 const jdJetzt = () => Date.now() / 864e5 + 2440587.5;
@@ -28,44 +27,25 @@ const zeilen = [...$("koerper").rows], haken = zeilen.map((z) => z.querySelector
 const farbfeld = (stufe) => `<svg class="farbe" viewBox="0 0 1 1" aria-hidden="true"><rect class="stufe${stufe}" width="1" height="1"/></svg>`;
 $("legende").innerHTML = STUFEN.map((s, i) => `<li>${farbfeld(i)}${s.name}</li>`).join("");
 
-// Was sich aus dem Ort ergibt: Name, nächste Stadt, Zeitzone
-function ortsangaben({ ort, zeit }) {
-  const { stadt, km } = naechsteStadt(orte, ort);
-  const inDerStadt = km < 3;
-  return { titel: inDerStadt ? stadt.titel : koordinaten(ort), inDerStadt, stadt, ortszone: inDerStadt ? stadt.zone : zoneBei(ort), zone: zeit ?? (inDerStadt ? stadt.zone : zoneBei(ort)) };
-}
-
 function schreibe() {
-  const { ort, zeit, tag, zeige } = zustand;
-  let angaben = `&ort=${schreibeOrt(ort)}` + (zeit ? `&zeit=${zeit.replaceAll("+", "%2B")}` : "");
-  for (const [n, vorgabe] of Object.entries(LUFT)) if (zustand[n] !== vorgabe) angaben += `&${n}=${zustand[n]}`;
+  const { tag, zeige } = zustand, angaben = ortswahl.schreibe(zustand);
   const datum = datumAusJd(eph.swe, tag);
   const auswahl = zeige.join() === ZWEI.join() ? "" : `&zeige=${zeige.join(",")}`;
   history.replaceState(null, "", schreibeAdresse(datum, []) + angaben + auswahl);
   $("zurkarte").href = "./" + schreibeAdresse(datum, []) + angaben;
+  $("zufinsternis").href = "finsternisse.html#" + angaben.slice(1);
 }
 
 function lies(hash) {
   const teile = new URLSearchParams(hash.replace(/^#/, ""));
-  const wert = (n, von, bis) => { const x = teile.get(n); return x !== null && x !== "" && Number(x) >= von && Number(x) <= bis ? Number(x) : LUFT[n]; };
   const zeige = teile.get("zeige")?.split(",").filter((id) => AM_HIMMEL.some((k) => k.id === id));
-  return {
-    ort: liesOrt(teile.get("ort")) ?? VORGABE, zeit: gueltigeZone(teile.get("zeit")) ? teile.get("zeit") : null,
-    hoehe: wert("hoehe", -430, 9000), druck: wert("druck", 300, 1100), temp: wert("temp", -90, 60), zeige: zeige ?? ZWEI,
-    datum: liesAdresse(hash).datum,
-  };
+  return { ...ortswahl.lies(hash), zeige: zeige ?? ZWEI, datum: liesAdresse(hash).datum };
 }
 
-function zeigeFelder({ stadt, inDerStadt, ortszone }) {
+function zeigeFelder() {
   const { jahr, monat, tag } = datumAusJd(eph.swe, zustand.tag), h = historischesJahr(jahr);
   $("tag").value = tag; $("monat").value = monat; $("jahr").value = h.jahr; $("aera").value = h.vChr ? "v" : "n";
-  $("ort").value = inDerStadt ? stadt.titel : "";
-  $("breite").value = zustand.ort.breite; $("laenge").value = zustand.ort.laenge;
-  for (const n of Object.keys(LUFT)) $(n).value = zustand[n];
-  $("zeit").options[0].text = `Zeitzone des Ortes (${ortszone})`;
-  const gewaehlt = zustand.zeit ?? "";
-  if (![...$("zeit").options].some((o) => o.value === gewaehlt)) $("zeit").add(new Option(gewaehlt, gewaehlt));
-  $("zeit").value = gewaehlt;
+  ortswahl.zeige(zustand);
   haken.forEach((x) => { x.checked = zustand.zeige.includes(x.value); });
 }
 
@@ -94,8 +74,8 @@ async function zeige(neu, ersatz = false) {
     }
     await eph.bereitstellen(...spanne);
     if (meiner !== lauf) return;
-    const angaben = ortsangaben(neu), { zone } = angaben, { laenge, breite } = neu.ort;
-    const himmel = erstelleHimmel(eph, { breite, laenge, hoehe: neu.hoehe, druck: neu.druck, temperatur: neu.temp });
+    const { zone } = ortswahl.angaben(neu), { laenge, breite } = neu.ort;
+    const himmel = erstelleHimmel(eph, ortswahl.beobachter(neu));
     const [von, bis] = tagesgrenzen(zone, neu.tag, laenge);
     const uhr = (jd) => uhrzeit(zone, jd, laenge, neu.tag);
     const koerper = AM_HIMMEL.map((k) => ({ k, ...himmel.koerper(k.nr, von, bis) }));
@@ -108,12 +88,9 @@ async function zeige(neu, ersatz = false) {
     }
 
     zustand = neu;
-    const namen = [...new Set([von, bis - 1e-4].map((jd) => versatz(zone, jd, laenge).name))];
-    $("ueberschrift").textContent = "Himmel am Ort";
     $("datum").textContent = datumstext(eph.swe, neu.tag);
-    $("angaben").textContent = `${angaben.titel}. Zeiten in ${namen.join(" und ").replace("mittlere Ortszeit", "mittlerer Ortszeit")}` +
-      (zone.includes("/") && namen[0] !== "mittlere Ortszeit" ? ` (${zone}${neu.zeit || angaben.inDerStadt ? "" : ", nach dem nächsten bekannten Ort"})` : "") + ".";
-    zeigeFelder(angaben);
+    $("angaben").textContent = ortswahl.beschreibung(neu, [von, bis - 1e-4]);
+    zeigeFelder();
     schreibe();
     koerper.forEach((x, i) => {
       const [, auf, oben, unter, lang] = zeilen[i].cells;
@@ -164,20 +141,10 @@ function zeichne() {
   zeichneHorizont($("horizontbild"), { ...bilder.horizont, kurven });
   zeichneJahr($("jahresbild"), bilder.jahr);
   zeichneMond($("mondbild"), bilder.mond, zustand.ort.breite < 0);
-  if ($("kartenwahl").open) zeigeKarte();
-}
-
-async function zeigeKarte() {
-  try {
-    land ??= await (await fetch(new URL("../karte/land.json", import.meta.url))).json();
-    zeichneKarte($("karte"), land, zustand.ort);
-  } catch {
-    melde("Die Weltkarte ließ sich nicht laden. Breite und Länge gehen weiterhin.");
-  }
 }
 
 // Heutiger Kalendertag am Ort
-const heute = (z) => tagesbeginn(lokal(ortsangaben(z).zone, jdJetzt(), z.ort.laenge));
+const heute = (z) => tagesbeginn(lokal(ortswahl.angaben(z).zone, jdJetzt(), z.ort.laenge));
 
 function ausAdresse() {
   const { datum, ...rest } = lies(location.hash);
@@ -195,12 +162,6 @@ function bei(id, ereignis, tun) {
   });
 }
 
-const feldzahl = (id, name, von, bis) => {
-  const text = $(id).value, x = Number(text);
-  if (text === "" || !(x >= von && x <= bis)) throw new RangeError(`${name}: Bitte eine Zahl von ${von} bis ${bis} eingeben.`);
-  return x;
-};
-
 function verdrahte() {
   bei("tagwahl", "submit", () => {
     const jahr = Number($("jahr").value);
@@ -209,28 +170,6 @@ function verdrahte() {
   });
   $("heute").addEventListener("click", () => zeige({ ...zustand, tag: heute(zustand) }));
   for (const knopf of document.querySelectorAll("[data-tage]")) knopf.addEventListener("click", () => zeige({ ...zustand, tag: zustand.tag + Number(knopf.dataset.tage) }));
-  // Eine Auswahl aus der Liste gilt sofort. Wer Koordinaten ändert, meint nicht mehr die Stadt im Feld darüber.
-  $("ort").addEventListener("input", () => {
-    const o = orte.find((x) => x.titel === $("ort").value);
-    if (o) zeige({ ...zustand, ort: { breite: o.breite, laenge: o.laenge } });
-  });
-  for (const id of ["breite", "laenge"]) $(id).addEventListener("input", () => { $("ort").value = ""; });
-  bei("ortswahl", "submit", () => {
-    const text = $("ort").value.trim();
-    if (text) {
-      const o = sucheOrt(orte, text);
-      if (!o) throw new RangeError(`„${text}“ steht nicht in der Liste. Bitte Breite und Länge eingeben oder die Karte benutzen.`);
-      zeige({ ...zustand, ort: { breite: o.breite, laenge: o.laenge } });
-    } else zeige({ ...zustand, ort: { breite: feldzahl("breite", "Breite", -90, 90), laenge: feldzahl("laenge", "Länge", -180, 180) } });
-  });
-  $("kartenwahl").addEventListener("toggle", () => { if ($("kartenwahl").open) zeigeKarte(); });
-  $("karte").addEventListener("click", (e) => {
-    const r = $("karte").getBoundingClientRect();
-    const rund = (x, grenze) => Math.max(-grenze, Math.min(grenze, Math.round(x * 10) / 10));
-    zeige({ ...zustand, ort: { laenge: rund(((e.clientX - r.left) / r.width) * 360 - 180, 180), breite: rund(90 - ((e.clientY - r.top) / r.height) * 180, 90) } });
-  });
-  bei("umgebung", "submit", () => zeige({ ...zustand, zeit: $("zeit").value || null,
-    hoehe: feldzahl("hoehe", "Höhe", -430, 9000), druck: feldzahl("druck", "Luftdruck", 300, 1100), temp: feldzahl("temp", "Temperatur", -90, 60) }));
   $("koerper").addEventListener("change", () => {
     zustand = { ...zustand, zeige: haken.filter((x) => x.checked).map((x) => x.value) };
     schreibe();
@@ -241,10 +180,8 @@ function verdrahte() {
 }
 
 try {
-  [eph, { orte, zoneBei }] = await Promise.all([erstelleEphemeride(initSwe3, new URL("../ephe/", import.meta.url).href), ladeOrte()]);
-  $("orte").replaceChildren(...orte.map((o) => new Option(o.titel, o.titel)));
-  const zonen = Intl.supportedValuesOf?.("timeZone") ?? [];
-  $("zeit").replaceChildren(new Option("", ""), new Option("Mittlere Ortszeit", "ort"), new Option("Weltzeit (UT)", "UT"), ...zonen.map((z) => new Option(z, z)));
+  [eph, ortswahl] = await Promise.all([erstelleEphemeride(initSwe3, new URL("../ephe/", import.meta.url).href),
+    erstelleOrtswahl($("ortsfelder"), { hole: () => zustand, aendere: (teil) => zeige({ ...zustand, ...teil }), melde })]);
   await ausAdresse();
   verdrahte();
   $("bedienung").disabled = false;

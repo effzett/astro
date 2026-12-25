@@ -15,6 +15,7 @@
   <a href="konstellationen.html">Konstellationen</a>
   <a href="datum-finden.html">Datum finden</a>
   <a href="himmel.html" aria-current="page">Himmel am Ort</a>
+  <a href="finsternisse.html" id="zufinsternis">Finsternisse</a>
 </nav>
 <main class="himmelsseite">
   <header>
@@ -41,29 +42,7 @@
         <button type="button" data-tage="30">+ 30 Tage</button>
       </div>
     </div>
-    <div>
-      <form id="ortswahl">
-        <label class="breit">Ort <input id="ort" type="text" list="orte" autocomplete="off" spellcheck="false" placeholder="Stadt eingeben"></label>
-        <label>Breite (Nord +) <input id="breite" type="number" min="-90" max="90" step="any" required></label>
-        <label>Länge (Ost +) <input id="laenge" type="number" min="-180" max="180" step="any" required></label>
-        <button type="submit">Übernehmen</button>
-      </form>
-      <datalist id="orte"></datalist>
-      <details id="kartenwahl">
-        <summary>Auf der Weltkarte wählen</summary>
-        <svg id="karte" role="img" aria-label="Weltkarte; ein Klick wählt den Ort. Ohne Karte geht es über Breite und Länge."></svg>
-      </details>
-      <details>
-        <summary>Uhrzeit, Luft und Höhe</summary>
-        <form id="umgebung">
-          <label class="breit">Zeitangaben in <select id="zeit"></select></label>
-          <label>Höhe (m) <input id="hoehe" type="number" min="-430" max="9000" step="any"></label>
-          <label>Luftdruck (hPa) <input id="druck" type="number" min="300" max="1100" step="any"></label>
-          <label>Temperatur (°C) <input id="temp" type="number" min="-90" max="60" step="any"></label>
-          <button type="submit">Übernehmen</button>
-        </form>
-      </details>
-    </div>
+    <div id="ortsfelder"></div>
   </fieldset>
   <p id="meldung" class="meldung" role="alert"></p>
 

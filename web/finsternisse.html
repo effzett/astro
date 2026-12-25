@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sonnen- und Mondfinsternisse an einem Ort</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="js/finsternis-seite.js"></script>
+</head>
+<body>
+<nav aria-label="Seiten">
+  <a href="./" id="zurkarte">Planetenstand</a>
+  <a href="konstellationen.html">Konstellationen</a>
+  <a href="datum-finden.html">Datum finden</a>
+  <a href="himmel.html" id="zumhimmel">Himmel am Ort</a>
+  <a href="finsternisse.html" aria-current="page">Finsternisse</a>
+</nav>
+<main class="himmelsseite">
+  <header>
+    <div class="titel"><h1 id="ueberschrift">Finsternisse</h1><p id="version" class="version"></p></div>
+    <p id="datum" class="datum">Rechenkern wird geladen</p>
+    <p id="angaben" class="leise"></p>
+  </header>
+
+  <fieldset id="bedienung" class="wahl" disabled>
+    <legend class="nur-vorlesen">Auswahl und Ort</legend>
+    <form id="filter">
+      <div class="reihe">
+        <label>Finsternisse <select id="art"><option value="sonne">der Sonne</option><option value="mond">des Mondes</option></select></label>
+        <label>Umfang <select id="gebiet"><option value="ort">am Ort sichtbar</option><option value="welt">weltweit</option></select></label>
+        <label>Mindestens <select id="mindest"></select></label>
+      </div>
+      <div class="reihe">
+        <div class="paar">
+          <label>Von Jahr <input id="von" type="number" min="1" max="3000" required></label>
+          <label>Zählung <select id="vonaera"><option value="n">n. Chr.</option><option value="v">v. Chr.</option></select></label>
+        </div>
+        <div class="paar">
+          <label>Bis Jahr <input id="bis" type="number" min="1" max="3000" required></label>
+          <label>Zählung <select id="bisaera"><option value="n">n. Chr.</option><option value="v">v. Chr.</option></select></label>
+        </div>
+        <button type="submit">Suchen</button>
+      </div>
+    </form>
+    <div id="ortsfelder"></div>
+  </fieldset>
+  <p id="meldung" class="meldung" role="alert"></p>
+
+  <section id="einzeln" aria-label="Gewählte Finsternis" hidden>
+    <div class="reihe blaettern">
+      <button type="button" id="vorige"></button>
+      <button type="button" id="naechste"></button>
+    </div>
+    <p id="warnung" class="warnung"></p>
+    <figure>
+      <svg id="ablauf" role="img" aria-label="Ablauf der Finsternis; Zahlen in der Tabelle"></svg>
+      <figcaption id="ablauftext"></figcaption>
+    </figure>
+    <div class="zweispaltig">
+      <div class="tabelle">
+        <table>
+          <caption id="kontakttitel"></caption>
+          <thead><tr><td></td><th scope="col">Uhrzeit</th><th scope="col">Höhe</th><th scope="col">Richtung</th><th scope="col" id="wertspalte">Bedeckt</th></tr></thead>
+          <tbody id="kontakte"></tbody>
+        </table>
+      </div>
+      <dl id="daten" class="daten"></dl>
+    </div>
+    <figure>
+      <svg id="welt" class="weltkarte" role="img" aria-label="Weltkarte der Finsternis; ein Klick wählt den Ort"></svg>
+      <figcaption id="welttext"></figcaption>
+      <ul class="legende" id="legende"></ul>
+    </figure>
+  </section>
+
+  <section id="liste" class="finsternisliste" aria-label="Liste" hidden>
+    <h2 id="listentitel"></h2>
+    <p id="anzahl" class="anzahl" role="status"></p>
+    <div class="tabelle">
+      <table>
+        <thead><tr><th scope="col">Datum</th><th scope="col">Weltweit</th><th scope="col">Am Ort</th><th scope="col">Anfang</th><th scope="col">Höhepunkt</th><th scope="col">Ende</th><th scope="col">Höhe</th></tr></thead>
+        <tbody id="treffer"></tbody>
+      </table>
+    </div>
+    <button type="button" id="mehr" hidden></button>
+  </section>
+
+  <footer>
+    <p class="achtung">Eine Sonnenfinsternis nie ohne geeigneten Augenschutz ansehen, auch nicht kurz und auch nicht bei tief stehender Sonne. Nur während der völligen Bedeckung einer totalen Finsternis ist der Blick ohne Schutz unbedenklich.</p>
+    <p>Die Größe ist der bedeckte Teil des Durchmessers, die Bedeckung der bedeckte Teil der Fläche. Dauer und Rand der Totalität hängen von Bergen und Tälern am Mondrand ab, die hier nur im Mittel eingehen; Sekunden sind deshalb Näherungen. Auf- und Untergang gelten für einen ebenen Horizont.</p>
+    <p>Gerechnet wird in diesem Browser mit der Swiss Ephemeris, ohne Gewähr. Karte und Städte stammen von Natural Earth, die Zeitzonen aus der Datenbank der IANA.</p>
+    <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>.</p>
+  </footer>
+</main>
+<noscript>Diese Seite rechnet im Browser und braucht dafür JavaScript.</noscript>
+</body>
+</html>

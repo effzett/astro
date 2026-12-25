@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.4.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seite „Himmel am Ort“. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.4.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seite „Himmel am Ort“. Die Seite „Finsternisse“ ist fertig und wird Version 0.5.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -55,7 +55,7 @@ Version 0.4.0 (44d1909) ebenso geprüft am 25.12.2026: Alle 28 Dateien stimmen �
 
 ## Navigation (angenommen 25.12.2026)
 
-- Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“, „Himmel am Ort“.
+- Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“, „Himmel am Ort“, „Finsternisse“.
 - Treffer einer Suche verlinken auf den Planetenstand mit passendem Datum und passender Auswahl.
 - Die Leiste steht auf allen Seiten.
 
@@ -95,6 +95,22 @@ Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und Werte stehen deshalb im 
 - Die Jahresübersicht rechnet mit Sternzeit und Deklination statt `rise_trans`, 8 ms statt 2,7 s; Abweichung der Tageslänge unter 1 Minute, in Reykjavík unter 3.
 
 Gegenprobe mit Skyfield und JPL DE421 (`tests/skyfield.json`, sechs Orte, fünf Tage zwischen 1950 und 2040): Auf- und Untergänge weichen höchstens 28 s ab, wegen des anderen Modells der Lichtbrechung; Meridiandurchgänge 0,2 s, Höhen 0,0005°, Mondphasen unter 5 s. Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
+
+## Stand der fünften Seite „Finsternisse“ (für 0.5.0, 25.12.2026)
+
+- `finsternisse.html`: Sonnen- oder Mondfinsternisse, am Ort sichtbar oder weltweit, mit Mindestbedeckung und Zeitraum (2000 v. Chr. bis 3000 n. Chr.). Vorgabe: Sonne, Hannover, 2000 bis 2100, gezeigt wird die nächste kommende.
+- Zu jeder Finsternis: Ablauf mit Uhrzeit, Höhe, Richtung und Bedeckung; Dauer, Größe, sichtbarer Teil; Bild der Stadien, bei der Sonne so gedreht, wie sie am Ort am Himmel steht, beim Mond der Weg durch Halb- und Kernschatten; Weltkarte mit Bedeckung und Zentrallinie oder mit dem Gebiet, in dem der Mond zu sehen ist. Ein Klick auf die Karte wählt den Ort.
+- Adresse: `finsternisse.html#art=mond&umfang=welt&mindest=101&von=2000&bis=2100&finsternis=2026-8-12&ort=52.37,9.72`; Vorgaben fehlen darin. `mindest=101` heißt bei der Sonne „total oder ringförmig“.
+- Die Ortswahl steckt in `web/js/ortswahl.js` und wird von „Himmel am Ort“ mitbenutzt.
+- Die Bibliothek liefert, wann es weltweit eine Finsternis gibt. Den Ablauf am Ort rechnet `web/js/finsternis.js` selbst aus Sonne und Mond, Auf- und Untergang kommen aus `himmel.js` und enthalten die Lichtbrechung.
+- Für die Dauer der Totalität wird der Mond 0,084 % kleiner genommen (`TAL`), wegen der Täler am Mondrand. Sonst käme rund 4 s zu viel heraus.
+- Bei sechs streifenden partiellen Finsternissen im ganzen Zeitraum liefert die Bibliothek 0 statt Anfang und Ende; dafür stehen Ersatzwerte.
+- Vor 1600 und nach 2150 weist die Seite auf das geschätzte Delta T hin.
+- Im Fuß steht der Hinweis auf den Augenschutz.
+
+Gegenprobe mit Skyfield und JPL DE421 (`tests/skyfield-finsternisse.json`): 54 Fälle von Sonnenfinsternissen an sechs Orten, Kontaktzeiten höchstens 3,3 s daneben, Größe höchstens 0,0001; 92 Mondfinsternisse 2000 bis 2039, Höhepunkt höchstens 2,1 s daneben. Die Mondfinsternis vom 4.4.2015 liegt genau auf der Grenze: Skyfield sagt partiell (0,9995), diese Seite total (1,0005). Die Karte weicht höchstens 0,07 Prozentpunkte von der genauen Rechnung ab.
+
+Referenzwerte: Hannover 12.8.2026 MESZ 19:16 bis 20:52 (Sonnenuntergang), 86,2 %; Hannover 7.10.2135 total 2 min 49 s; größte Dauer am 2.8.2027 6 min 23 s; Hannover 2000 bis 2100 42 sichtbare Sonnenfinsternisse. Ganzer Zeitraum: 11.898 Sonnen- und 12.069 Mondfinsternisse, in Node 13 s und 8 s. Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
 
 ## Offen
 
@@ -191,19 +207,13 @@ Ergebnisse, die eine Suche wiederfinden muss:
 - **Totale Sonnenfinsternis in Hannover** (52,37° N, 9,73° O): 7. Oktober 2135, davor zuletzt 1433
 - **Polnächster Stand:** Thuban um 2800 v. Chr., Polaris um 2100
 
-## Zweiter Umfang (A und B bestätigt und gebaut am 25.12.2026; C bis E sind Vorschlag)
+## Zweiter Umfang (A bis C bestätigt und gebaut am 25.12.2026; D und E sind Vorschlag)
 
 Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter für alle Seiten. Beide neuen Seiten brauchen einen Ort und eine Ortszeit, deshalb kommt das zuerst.
 
 **A. Ort und Zeit, B. Seite „Himmel am Ort“:** gebaut, siehe eigener Abschnitt oben
 
-**C. Seite „Finsternisse“**
-
-- C1 Sonnenfinsternisse am Ort: Art, Anfang, Höhepunkt, Ende, Dauer, Größe, bedeckte Fläche in Prozent, Höhe der Sonne; nur der sichtbare Teil zählt
-- C2 Mondfinsternisse: Halbschatten, partiell, total, mit allen Kontaktzeiten und Sichtbarkeit am Ort
-- C3 Liste mit Filter nach Art, Mindestbedeckung und Zeitraum, Adresse und Sprung zum Planetenstand wie bei den anderen Seiten
-- C4 Bild vom Ablauf: Sonnen- oder Mondscheibe in mehreren Stadien
-- C5 Weltkarte mit Zentrallinie der totalen und ringförmigen Finsternisse; Sichtbarkeitsgebiet der Mondfinsternisse
+**C. Seite „Finsternisse“:** gebaut, siehe eigener Abschnitt oben
 
 **D. Durchgänge und Bedeckungen (auf der Seite „Finsternisse“)**
 
@@ -218,7 +228,7 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 - E3 Bilder einzeln als SVG und PNG speichern
 - E4 Test in Chromium, Safari und Firefox, hoch und quer
 
-**Reihenfolge:** 0.4.0 = A und B (gebaut), 0.5.0 = C, 0.6.0 = D, 0.7.0 = E. Die Bilder in B bis D werden gleich so gezeichnet, dass sie sich drucken lassen.
+**Reihenfolge:** 0.4.0 = A und B (gebaut), 0.5.0 = C (gebaut), 0.6.0 = D, 0.7.0 = E. Die Bilder in B bis D werden gleich so gezeichnet, dass sie sich drucken lassen.
 
 **Probe am 25.12.2026 mit swe3wasm 3.2.0, Ort 52,37° N, 9,73° O, 55 m:**
 
@@ -246,4 +256,5 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-C, die Seite „Finsternisse“; Ort und Ortszeit aus A werden dort wieder benutzt.
+1. Version 0.5.0 veröffentlichen (`make release VERSION=0.5.0`) und auf die Website bringen. Neue Planetendateien sind nicht nötig.
+2. D, Durchgänge und Bedeckungen, sobald bestätigt.

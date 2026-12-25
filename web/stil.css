@@ -128,7 +128,7 @@ svg .grad { fill: var(--leise); font-size: 12px; }
 .wahl summary { cursor: pointer; font-size: 14px; }
 .wahl details form { margin-top: 8px; }
 #ort { width: 220px; } #breite, #laenge { width: 106px; } #hoehe, #druck, #temp { width: 116px; } #zeit { width: 260px; }
-#karte { margin-top: 8px; cursor: crosshair; border: 1px solid var(--linie); }
+.weltkarte { margin-top: 8px; cursor: crosshair; border: 1px solid var(--linie); }
 .meer { fill: var(--feld); } .landflaeche { fill: var(--linie); } .netz { fill: none; stroke: var(--papier); stroke-width: .4; }
 .marke circle { fill: var(--ocker); stroke: var(--tinte); stroke-width: .8; } .marke path { stroke: var(--tinte); stroke-width: .8; }
 .stufe0 { fill: #16304a; } .stufe1 { fill: #34526e; } .stufe2 { fill: #6484a0; } .stufe3 { fill: #a3bccd; } .stufe4 { fill: #eef5f8; }
@@ -153,6 +153,31 @@ svg .stunde { fill: var(--leise); font-size: 11px; paint-order: stroke; stroke: 
 .mond p { margin: 0 0 4px; font-weight: 600; } .mond ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
 #mondbild { width: 96px; flex: none; }
 .mondschatten { fill: #2b4257; } .mondlicht { fill: #f4f1e4; } .mondrand { fill: none; stroke: var(--leise); }
+
+/* Finsternisse */
+#filter { display: block; margin: 0; }
+.blaettern { margin-top: 20px; }
+.warnung { margin: 8px 0 0; font-size: 14px; }
+.warnung:empty { display: none; }
+.hell { fill: #e6eef3; font-size: 12px; } .stark { font-weight: 600; font-size: 13px; }
+svg .hell { fill: #e6eef3; }
+.mondvorne { fill: #0c2032; stroke: #48657a; stroke-width: .8; }
+.korona { fill: #f7f3e6; opacity: .75; filter: blur(5px); }
+.unsichtbar { opacity: .35; }
+.halbschatten { fill: #24415b; } .kernschatten { fill: #3d2430; } .mondweg { stroke: #7f98a8; stroke-width: 1; stroke-dasharray: 3 4; }
+.aufmondhalb { fill: #16304a; opacity: .28; } .aufmondkern { fill: #7c2f1f; opacity: .88; } .mondkante { fill: none; stroke: #e6eef3; stroke-width: 1; }
+.zeiger { fill: none; stroke: #7f98a8; stroke-width: .8; }
+.sicht0 { fill: #e2a400; opacity: .16; } .sicht1 { fill: #e2a400; opacity: .3; } .sicht2 { fill: #d98a00; opacity: .42; } .sicht3 { fill: #c86a00; opacity: .5; } .sicht4 { fill: #a94400; opacity: .55; }
+.mondsicht0 { fill: #5e7fa6; opacity: .28; } .mondsicht1 { fill: #35608f; opacity: .55; }
+.wegrand { fill: none; stroke: #f4f1e4; stroke-width: 2.4; } .weg { fill: none; stroke: #6b1410; stroke-width: 1.3; } .hoehepunkt { fill: #6b1410; stroke: #f4f1e4; stroke-width: .6; }
+.daten { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: 14px; align-content: start; }
+.daten dt { color: var(--leise); } .daten dd { margin: 0; font-variant-numeric: tabular-nums; }
+.finsternisliste { margin-top: 36px; }
+.finsternisliste h2 { margin: 0 0 4px; font-size: 20px; }
+.finsternisliste td { white-space: nowrap; } .finsternisliste tbody th { white-space: nowrap; font-weight: 400; }
+.finsternisliste tr[aria-current] { background: var(--feld); } .finsternisliste tr[aria-current] th { font-weight: 600; }
+.achtung { font-weight: 600; color: var(--tinte); }
+.nebenbei { color: var(--leise); }
 
 @media (max-width: 860px) {
   .wahl, .zweispaltig { grid-template-columns: minmax(0, 1fr); }

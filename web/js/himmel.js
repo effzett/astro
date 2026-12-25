@@ -44,26 +44,28 @@ export function erstelleHimmel(eph, { breite, laenge, hoehe = 0, druck = 1013.25
     return { richtung: voll(xaz[0] + 180), hoehe: xaz[2], wahr: xaz[1] };
   }
 
-  // Abschnitte zwischen Wechseln: wechsel = [{ jd, auf }], anfangs = Stufe vor dem ersten Wechsel
-  function obenDauer(von, bis, auf, unter, nr) {
+  // Zeiten zwischen von und bis, in denen der Himmelskörper über dem Horizont steht: [[anfang, ende], …]
+  function obenZeiten(von, bis, nr, auf = alle(von, bis, nr, swe.SE_CALC_RISE), unter = alle(von, bis, nr, swe.SE_CALC_SET)) {
     const wechsel = [...auf.map((jd) => ({ jd, oben: true })), ...unter.map((jd) => ({ jd, oben: false }))].sort((a, b) => a.jd - b.jd);
-    if (!wechsel.length) return stand((von + bis) / 2, nr).hoehe > 0 ? bis - von : 0;
-    let oben = !wechsel[0].oben, zuletzt = von, summe = 0;
+    if (!wechsel.length) return stand((von + bis) / 2, nr).hoehe > 0 ? [[von, bis]] : [];
+    const zeiten = [];
+    let oben = !wechsel[0].oben, zuletzt = von;
     for (const w of [...wechsel, { jd: bis }]) {
-      if (oben) summe += w.jd - zuletzt;
+      if (oben && w.jd > zuletzt) zeiten.push([zuletzt, w.jd]);
       zuletzt = w.jd;
       oben = w.oben;
     }
-    return summe;
+    return zeiten;
   }
 
   return {
     stand,
+    obenZeiten: (nr, von, bis) => obenZeiten(von, bis, nr),
     // Ein Himmelskörper an einem Tag. Mond und Planeten können an einem Kalendertag keinmal oder zweimal aufgehen.
     koerper(nr, von, bis) {
       const auf = alle(von, bis, nr, swe.SE_CALC_RISE), unter = alle(von, bis, nr, swe.SE_CALC_SET);
       const mitStand = (jd) => ({ jd, ...stand(jd, nr) });
-      return { auf: auf.map(mitStand), oben: alle(von, bis, nr, swe.SE_CALC_MTRANSIT).map(mitStand), unter: unter.map(mitStand), dauer: obenDauer(von, bis, auf, unter, nr) };
+      return { auf: auf.map(mitStand), oben: alle(von, bis, nr, swe.SE_CALC_MTRANSIT).map(mitStand), unter: unter.map(mitStand), dauer: obenZeiten(von, bis, nr, auf, unter).reduce((s, [a, b]) => s + b - a, 0) };
     },
     // Lückenlose Folge der Tagesabschnitte: [{ stufe: 0…4, von, bis }]
     abschnitte(von, bis) {

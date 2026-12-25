@@ -16,7 +16,7 @@ test("die Seite lädt nichts von fremden Servern", async () => {
 test("jede Seite verlinkt Quelltext, Lizenzen und die anderen Seiten", async () => {
   for (const seite of dateien.filter((d) => d.endsWith(".html"))) {
     const html = await readFile(new URL(seite, web), "utf8");
-    for (const ziel of ["https://github.com/effzett/astro", "LICENSE", "swe3wasm/LICENSE", "./", "konstellationen.html", "datum-finden.html", "himmel.html"])
+    for (const ziel of ["https://github.com/effzett/astro", "LICENSE", "swe3wasm/LICENSE", "./", "konstellationen.html", "datum-finden.html", "himmel.html", "finsternisse.html"])
       assert.ok(html.includes(`href="${ziel}"`), `${seite}: ${ziel}`);
   }
 });
