@@ -8,3 +8,10 @@ export function liesAdresse(hash) {
 
 export const schreibeAdresse = ({ jahr, monat, tag }, ohne) =>
   `#datum=${jahr}-${monat}-${tag}` + (ohne.length ? `&ohne=${ohne.join(",")}` : "");
+
+// Angaben zum Ort wandern unverändert von Seite zu Seite mit.
+export const ortsteil = (hash) => {
+  const teile = new URLSearchParams(hash.replace(/^#/, ""));
+  return ["ort", "zeit", "hoehe", "druck", "temp"].filter((n) => /^[\w/+.,-]+$/.test(teile.get(n) ?? ""))
+    .map((n) => `&${n}=${teile.get(n).replaceAll("+", "%2B")}`).join("");
+};

@@ -3,7 +3,7 @@ import { bedingungstext, kurzname, liesSuche, schreibeSuche, werttext } from "./
 import { erstelleEphemeride, JD_MAX, JD_MIN, KOERPER } from "./ephemeride.js";
 import { dauertext, nachbartreffer, trefferAmTag, zeitraum } from "./finde.js";
 import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, plusJahre, tagesbeginn, tagtext } from "./kalender.js";
-import { liesAdresse, schreibeAdresse } from "./adresse.js";
+import { liesAdresse, ortsteil, schreibeAdresse } from "./adresse.js";
 import { filtere, gradtext, ladeListe, LISTEN, liesWahl, nachbarn, schreibeWahl, schwelle } from "./listen.js";
 import { zeichneBand, zeichneDraufsicht } from "./ansicht.js";
 import { anzeigestunde } from "./suche.js";
@@ -24,6 +24,7 @@ const ausgeblendet = new Set();
 
 let eph, jd, staende, laeuft = false, lauf = 0;
 let wahl = null, treffer = null; // Liste, aus der die Karte aufgerufen wurde
+let ort = ""; // Angaben zum Ort aus der Adresse, nur zum Weiterreichen
 let suche = null, beschrieben = NaN; // Suche, aus der sie aufgerufen wurde, und der Tag, zu dem ihr Text gehört
 
 const melde = (text = "") => { $("meldung").textContent = text; };
@@ -67,6 +68,7 @@ async function zeige(neu) {
   $("datum").textContent = datumstext(eph.swe, jd);
   zeigeAngaben();
   $("bedienung").disabled = false;
+  $("zumhimmel").href = "himmel.html" + schreibeAdresse({ jahr, monat, tag }, []) + ort;
   $("tag").value = tag;
   $("monat").value = monat;
   $("jahr").value = h.jahr;
@@ -82,7 +84,7 @@ async function zeige(neu) {
 
 function merkeAdresse() {
   if (jd === undefined) return; // Häkchen während des Ladens; die Adresse folgt mit dem ersten Stand
-  history.replaceState(null, "", schreibeAdresse(datumAusJd(eph.swe, jd), [...ausgeblendet]) + (wahl ? "&" + schreibeWahl(wahl) : suche ? "&" + schreibeSuche(suche) : ""));
+  history.replaceState(null, "", schreibeAdresse(datumAusJd(eph.swe, jd), [...ausgeblendet]) + (wahl ? "&" + schreibeWahl(wahl) : suche ? "&" + schreibeSuche(suche) : "") + ort);
 }
 
 function zeigeBegegnung() {
@@ -236,6 +238,7 @@ function heute() {
 
 function ausAdresse() {
   const { datum, ohne } = liesAdresse(location.hash);
+  ort = ortsteil(location.hash);
   if (ohne) blendeAus(ohne);
   nimmListe();
   return datum ? jdAusDatum(eph.swe, ...datum) : heute();

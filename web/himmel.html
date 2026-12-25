@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Himmel am Ort: Auf- und Untergänge, Dämmerung, Mond</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="js/himmel-seite.js"></script>
+</head>
+<body>
+<nav aria-label="Seiten">
+  <a href="./" id="zurkarte">Planetenstand</a>
+  <a href="konstellationen.html">Konstellationen</a>
+  <a href="datum-finden.html">Datum finden</a>
+  <a href="himmel.html" aria-current="page">Himmel am Ort</a>
+</nav>
+<main class="himmelsseite">
+  <header>
+    <div class="titel"><h1 id="ueberschrift">Himmel am Ort</h1><p id="version" class="version"></p></div>
+    <p id="datum" class="datum">Rechenkern wird geladen</p>
+    <p id="angaben" class="leise"></p>
+  </header>
+
+  <fieldset id="bedienung" class="wahl" disabled>
+    <legend class="nur-vorlesen">Tag und Ort</legend>
+    <div>
+      <form id="tagwahl">
+        <label>Tag <input id="tag" type="number" min="1" max="31" required></label>
+        <label>Monat <select id="monat"></select></label>
+        <label>Jahr <input id="jahr" type="number" min="1" max="3000" required></label>
+        <label>Zählung <select id="aera"><option value="n">n. Chr.</option><option value="v">v. Chr.</option></select></label>
+        <button type="submit">Anzeigen</button>
+      </form>
+      <div class="reihe" role="group" aria-label="Schrittweise">
+        <button type="button" data-tage="-30">− 30 Tage</button>
+        <button type="button" data-tage="-1">− 1 Tag</button>
+        <button type="button" id="heute">Heute</button>
+        <button type="button" data-tage="1">+ 1 Tag</button>
+        <button type="button" data-tage="30">+ 30 Tage</button>
+      </div>
+    </div>
+    <div>
+      <form id="ortswahl">
+        <label class="breit">Ort <input id="ort" type="text" list="orte" autocomplete="off" spellcheck="false" placeholder="Stadt eingeben"></label>
+        <label>Breite (Nord +) <input id="breite" type="number" min="-90" max="90" step="any" required></label>
+        <label>Länge (Ost +) <input id="laenge" type="number" min="-180" max="180" step="any" required></label>
+        <button type="submit">Übernehmen</button>
+      </form>
+      <datalist id="orte"></datalist>
+      <details id="kartenwahl">
+        <summary>Auf der Weltkarte wählen</summary>
+        <svg id="karte" role="img" aria-label="Weltkarte; ein Klick wählt den Ort. Ohne Karte geht es über Breite und Länge."></svg>
+      </details>
+      <details>
+        <summary>Uhrzeit, Luft und Höhe</summary>
+        <form id="umgebung">
+          <label class="breit">Zeitangaben in <select id="zeit"></select></label>
+          <label>Höhe (m) <input id="hoehe" type="number" min="-430" max="9000" step="any"></label>
+          <label>Luftdruck (hPa) <input id="druck" type="number" min="300" max="1100" step="any"></label>
+          <label>Temperatur (°C) <input id="temp" type="number" min="-90" max="60" step="any"></label>
+          <button type="submit">Übernehmen</button>
+        </form>
+      </details>
+    </div>
+  </fieldset>
+  <p id="meldung" class="meldung" role="alert"></p>
+
+  <div id="ergebnis" hidden>
+    <figure>
+      <svg id="tagesbild" role="img" aria-label="Höhe von Sonne, Mond und gewählten Planeten über dem Horizont im Lauf des Tages; Zahlen in den Tabellen"></svg>
+      <figcaption>Höhe über dem Horizont im Lauf des Tages. Der Hintergrund zeigt, wie dunkel es ist.</figcaption>
+      <ul class="legende" id="legende"></ul>
+    </figure>
+
+    <div class="zweispaltig">
+      <div class="tabelle">
+        <table id="koerpertabelle">
+          <caption>Angehakte Himmelskörper erscheinen in den Bildern.</caption>
+          <thead><tr><td></td><th scope="col">Aufgang</th><th scope="col">Höchster Stand</th><th scope="col">Untergang</th><th scope="col">Über dem Horizont</th></tr></thead>
+          <tbody id="koerper"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="tabelle">
+          <table>
+            <caption>Tag und Nacht</caption>
+            <thead><tr><td></td><th scope="col">von</th><th scope="col">bis</th><th scope="col">Dauer</th></tr></thead>
+            <tbody id="abschnitte"></tbody>
+          </table>
+        </div>
+        <section class="mond" aria-label="Mondphase">
+          <svg id="mondbild" role="img" aria-label="Mondscheibe mit beleuchtetem Teil"></svg>
+          <div><p id="mondtext"></p><ul id="phasen"></ul></div>
+        </section>
+      </div>
+    </div>
+
+    <figure>
+      <svg id="horizontbild" role="img" aria-label="Weg von Sonne, Mond und gewählten Planeten über den Horizont, nach Himmelsrichtung"></svg>
+      <figcaption>Weg über den Horizont. Die Punkte liegen eine Stunde auseinander, die Zahlen nennen die Uhrzeit.</figcaption>
+    </figure>
+
+    <figure>
+      <svg id="jahresbild" role="img" aria-label="Tag, Dämmerung und Nacht im ganzen Jahr"></svg>
+      <figcaption id="jahrestext"></figcaption>
+    </figure>
+  </div>
+
+  <footer>
+    <p id="hinweis"></p>
+    <p>Auf- und Untergang gelten für den Oberrand der Scheibe an einem ebenen Horizont. Je nach Luftdruck und Temperatur verschieben sie sich um Minuten, Berge und Häuser ändern mehr. Der höchste Stand ist der Durchgang durch den Meridian, also genau im Süden oder Norden. Bürgerliche, nautische und astronomische Dämmerung enden, wenn die Sonne 6°, 12° und 18° unter dem Horizont steht.</p>
+    <p>Gerechnet wird in diesem Browser mit der Swiss Ephemeris, ohne Gewähr. Karte und Städte stammen von Natural Earth, die Zeitzonen aus der Datenbank der IANA.</p>
+    <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>.</p>
+  </footer>
+</main>
+<noscript>Diese Seite rechnet im Browser und braucht dafür JavaScript.</noscript>
+</body>
+</html>

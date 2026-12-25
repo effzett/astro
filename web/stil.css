@@ -119,7 +119,43 @@ svg .grad { fill: var(--leise); font-size: 12px; }
 .erde { fill: #2f7fb8; } .mars { fill: #c4472d; } .jupiter { fill: #cf9865; } .saturn { fill: #d3bb74; }
 .uranus { fill: #7cc4c4; } .neptun { fill: #4566b5; }
 
+/* Himmel am Ort. Die Dämmerungsfarben gelten hell wie dunkel, weil sie selbst etwas bedeuten. */
+.himmelsseite { display: block; }
+.himmelsseite figure { margin: 24px 0 0; }
+.himmelsseite footer { margin-top: 28px; }
+.wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 40px; margin-top: 20px; }
+.wahl details { margin-bottom: 10px; }
+.wahl summary { cursor: pointer; font-size: 14px; }
+.wahl details form { margin-top: 8px; }
+#ort { width: 220px; } #breite, #laenge { width: 106px; } #hoehe, #druck, #temp { width: 116px; } #zeit { width: 260px; }
+#karte { margin-top: 8px; cursor: crosshair; border: 1px solid var(--linie); }
+.meer { fill: var(--feld); } .landflaeche { fill: var(--linie); } .netz { fill: none; stroke: var(--papier); stroke-width: .4; }
+.marke circle { fill: var(--ocker); stroke: var(--tinte); stroke-width: .8; } .marke path { stroke: var(--tinte); stroke-width: .8; }
+.stufe0 { fill: #16304a; } .stufe1 { fill: #34526e; } .stufe2 { fill: #6484a0; } .stufe3 { fill: #a3bccd; } .stufe4 { fill: #eef5f8; }
+.legende { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; padding: 0; font-size: 14px; }
+.farbe { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border: 1px solid var(--linie); }
+.farbe rect { stroke: none; }
+.hilfslinie { fill: none; stroke: #7f98a8; stroke-width: .6; opacity: .55; }
+.horizont { fill: none; stroke: #7390a5; stroke-width: 2; }
+.boden { fill: #12324a; opacity: .3; }
+.jetzt { fill: none; stroke: var(--ocker); stroke-width: 2; }
+.kurve { fill: none; stroke-width: 2.2; }
+.kurvenrand { fill: none; stroke: #12324a; stroke-width: 4; opacity: .55; }
+.kurve.sonne { stroke: #f0b400; } .kurve.mond { stroke: #b4c4d1; } .kurve.merkur { stroke: #b9bcc0; } .kurve.venus { stroke: #f0d68c; }
+.kurve.mars { stroke: #e0634a; } .kurve.jupiter { stroke: #e0ad78; } .kurve.saturn { stroke: #d3bb74; } .kurve.uranus { stroke: #7cc4c4; } .kurve.neptun { stroke: #7f9be6; }
+.erdboden { fill: var(--linie); opacity: .45; }
+.stundenpunkt { fill: var(--papier); stroke: var(--tinte); }
+svg .stunde { fill: var(--leise); font-size: 11px; paint-order: stroke; stroke: var(--feld); stroke-width: 3px; }
+.zweispaltig { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px 40px; margin-top: 28px; align-items: start; }
+.zweispaltig td { white-space: nowrap; }
+.zweispaltig small { display: block; font-size: 12px; color: var(--leise); }
+.mond { display: flex; gap: 20px; align-items: center; margin-top: 24px; }
+.mond p { margin: 0 0 4px; font-weight: 600; } .mond ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+#mondbild { width: 96px; flex: none; }
+.mondschatten { fill: #2b4257; } .mondlicht { fill: #f4f1e4; } .mondrand { fill: none; stroke: var(--leise); }
+
 @media (max-width: 860px) {
+  .wahl, .zweispaltig { grid-template-columns: minmax(0, 1fr); }
   nav { padding: 12px 14px 0; gap: 4px 16px; }
   main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kopf" "bild" "seite" "band" "fuss"; grid-template-rows: none; padding: 18px 14px; }
 }

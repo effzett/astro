@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.3.1 enthält den ganzen ersten Umfang und läuft unter <https://zenmeister.de/astro/>. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.3.1 enthält den ganzen ersten Umfang und läuft unter <https://zenmeister.de/astro/>. Gebaut und bereit für 0.4.0 ist die Seite „Himmel am Ort“. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -53,9 +53,9 @@ Version 0.3.1 (0e1950b) auf dem Webhosting geprüft am 25.12.2026, wieder in Chr
 
 ## Navigation (angenommen 25.12.2026)
 
-- Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“.
+- Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“, „Himmel am Ort“.
 - Treffer einer Suche verlinken auf den Planetenstand mit passendem Datum und passender Auswahl.
-- Die Leiste steht auf allen drei Seiten.
+- Die Leiste steht auf allen Seiten.
 
 ## Stand der zweiten Seite „Konstellationen“ (seit 0.2.0, 25.12.2026)
 
@@ -81,10 +81,24 @@ Rechenzeiten über den ganzen Zeitraum in Node: Jupiter–Saturn unter 1° 9 s, 
 
 Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und Werte stehen deshalb im Text neben der Karte. Angezeigt wird die angebrochene Stunde, nicht die gerundete, damit das Datum auch kurz vor Mitternacht stimmt.
 
+## Stand der vierten Seite „Himmel am Ort“ (gebaut 25.12.2026, noch nicht veröffentlicht)
+
+- `himmel.html`: Aufgang, Meridiandurchgang, Untergang und Zeit über dem Horizont für Sonne, Mond und Planeten an einem Kalendertag am Ort; lückenlose Folge von Tag, Dämmerungen und Nacht; Mondphase und die nächsten vier Hauptphasen
+- Drei Bilder: Höhenkurven mit Dämmerung als Hintergrund, Horizontbogen mit Stundenpunkten, Jahresübersicht
+- Ort über Stadtliste (1614 Städte), Weltkarte oder Koordinaten. Vorgabe Hannover. Uhrzeit, Luftdruck, Temperatur und Höhe einstellbar. Zeitraum 2000 v. Chr. bis 3000 n. Chr.
+- Adresse: `himmel.html#datum=2026-12-25&ort=52.37,9.72`, dazu bei Bedarf `zeit=UT|ort|Europe/Berlin`, `hoehe`, `druck`, `temp`, `zeige=sonne,mond,venus`. Der Planetenstand reicht die Ortsangaben weiter.
+- Zeit: Zonenzeit mit Sommerzeit aus der Datenbank des Browsers (`Intl`). Vor Einführung der Zonenzeit gilt die mittlere Ortszeit des Ortes selbst, nicht die der namensgebenden Stadt. Kalendertage sind am Umstellungstag 23 oder 25 Stunden lang.
+- Zeitzone bei freien Koordinaten: die des nächsten von 7757 bekannten Punkten. Nahe an Grenzen kann sie falsch sein; die Seite nennt sie und lässt sie ändern.
+- Natural Earth hat viele falsche Zeitzonen (Prag: America/Chicago). `werkzeuge/karte.mjs` prüft gegen `zone.tab` der IANA und gegen die Nachbarorte, dazu eine kurze Liste von Hand. Kleine Orte in Ländern mit mehreren Zonen können trotzdem falsch sein.
+- Die Jahresübersicht rechnet mit Sternzeit und Deklination statt `rise_trans`, 8 ms statt 2,7 s; Abweichung der Tageslänge unter 1 Minute, in Reykjavík unter 3.
+
+Gegenprobe mit Skyfield und JPL DE421 (`tests/skyfield.json`, sechs Orte, fünf Tage zwischen 1950 und 2040): Auf- und Untergänge weichen höchstens 28 s ab, wegen des anderen Modells der Lichtbrechung; Meridiandurchgänge 0,2 s, Höhen 0,0005°, Mondphasen unter 5 s. Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
+
 ## Offen
 
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Test in Safari und Firefox
+- 0.4.0 veröffentlichen und unter `zenmeister.de/astro/` einbauen; neue Planetendateien sind nicht nötig, neu ist der Ordner `karte/`
 
 ## GitHub-Zugang (getestet am 24.12.2026)
 
@@ -176,26 +190,11 @@ Ergebnisse, die eine Suche wiederfinden muss:
 - **Totale Sonnenfinsternis in Hannover** (52,37° N, 9,73° O): 7. Oktober 2135, davor zuletzt 1433
 - **Polnächster Stand:** Thuban um 2800 v. Chr., Polaris um 2100
 
-## Zweiter Umfang (Vorschlag vom 25.12.2026, noch nicht bestätigt)
+## Zweiter Umfang (A und B bestätigt und gebaut am 25.12.2026; C bis E sind Vorschlag)
 
 Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter für alle Seiten. Beide neuen Seiten brauchen einen Ort und eine Ortszeit, deshalb kommt das zuerst.
 
-**A. Ort und Zeit (Grundlage)**
-
-- A1 Ortswahl: Liste größerer Städte, Klick auf eine Weltkarte, Eingabe von Breite und Länge. Karte und Städte aus Natural Earth (gemeinfrei), mitgeliefert; Landumrisse 1:110 Mio. rund 20 KB gepackt, 243 Orte, für Deutschland zu ergänzen.
-- A2 Ort in der Adresse (`ort=52.37,9.73`), wird zwischen den Seiten mitgenommen. Vorgabe Hannover. Gespeichert wird nichts.
-- A3 Umrechnung UT ↔ TT über Delta T, Anzeige in Zonenzeit mit Sommerzeit über `Intl`, vor Einführung der Zonenzeiten mittlere Ortszeit. Die Seite sagt immer dazu, welche Zeit gilt.
-- A4 Test: Sommerzeitwechsel, Datumsgrenze, Orte ohne Zonenzeit, ferne Epochen
-
-**B. Seite „Himmel am Ort“**
-
-- B1 Aufgang, höchster Stand (Kulmination), Untergang, Dauer und größte Höhe für Sonne, Mond und Planeten an einem Tag
-- B2 Bürgerliche, nautische und astronomische Dämmerung; Fälle ohne Auf- oder Untergang und ohne volle Nacht benennen
-- B3 Bild 1: Höhe über dem Horizont im Lauf des Tages, Dämmerungsstufen als Hintergrund
-- B4 Bild 2: Horizontbogen, Höhe über der Himmelsrichtung mit Uhrzeiten, für Sonne und Mond
-- B5 Bild 3: Jahresübersicht von Tag, Dämmerung und Nacht
-- B6 Mondphase und beleuchteter Anteil
-- B7 Luftdruck, Temperatur und Höhe des Ortes einstellbar; Vorgabe 1013,25 hPa und 10 °C
+**A. Ort und Zeit, B. Seite „Himmel am Ort“:** gebaut, siehe eigener Abschnitt oben
 
 **C. Seite „Finsternisse“**
 
@@ -218,7 +217,7 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 - E3 Bilder einzeln als SVG und PNG speichern
 - E4 Test in Chromium, Safari und Firefox, hoch und quer
 
-**Reihenfolge:** 0.4.0 = A und B, 0.5.0 = C, 0.6.0 = D, 0.7.0 = E. Die Bilder in B bis D werden gleich so gezeichnet, dass sie sich drucken lassen.
+**Reihenfolge:** 0.4.0 = A und B (gebaut), 0.5.0 = C, 0.6.0 = D, 0.7.0 = E. Die Bilder in B bis D werden gleich so gezeichnet, dass sie sich drucken lassen.
 
 **Probe am 25.12.2026 mit swe3wasm 3.2.0, Ort 52,37° N, 9,73° O, 55 m:**
 
@@ -246,4 +245,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-In Safari und Firefox ansehen. Danach der zweite Umfang, sobald er bestätigt ist.
+0.4.0 veröffentlichen und einbauen. Danach C, die Seite „Finsternisse“; Ort und Ortszeit aus A werden dort wieder benutzt.

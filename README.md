@@ -1,6 +1,6 @@
 # Astro
 
-Astronomische Berechnungen, die vollständig im Browser laufen. Die Seite „Planetenstand“ zeigt die Planeten in der Ekliptik zu einem beliebigen Datum zwischen 13000 v. Chr. und 16997 n. Chr.: von oben auf das Sonnensystem gesehen und als Band am Himmel. „Konstellationen“ listet enge Begegnungen von Jupiter und Saturn und enge Gruppen der fünf hellen Planeten; jeder Treffer führt auf den Planetenstand dieses Tages. „Datum finden“ sucht mit bis zu vier eigenen Bedingungen, etwa Winkel, Entfernung oder Ort in der Ekliptik.
+Astronomische Berechnungen, die vollständig im Browser laufen. Die Seite „Planetenstand“ zeigt die Planeten in der Ekliptik zu einem beliebigen Datum zwischen 13000 v. Chr. und 16997 n. Chr.: von oben auf das Sonnensystem gesehen und als Band am Himmel. „Konstellationen“ listet enge Begegnungen von Jupiter und Saturn und enge Gruppen der fünf hellen Planeten; jeder Treffer führt auf den Planetenstand dieses Tages. „Datum finden“ sucht mit bis zu vier eigenen Bedingungen, etwa Winkel, Entfernung oder Ort in der Ekliptik. „Himmel am Ort“ zeigt Auf- und Untergänge, Dämmerung und Mondphase für einen Ort auf der Erde.
 
 ## Loslegen
 
@@ -16,6 +16,8 @@ make test
 
 Die Listen in `web/listen/` sind vorausgerechnet und liegen im Git. Nach Änderungen an der Suche rechnet `make listen` sie neu; das dauert rund zwei Minuten und braucht alle Planetendateien.
 
+Weltkarte, Städte und Zeitzonen in `web/karte/` stammen von Natural Earth und aus der Zeitzonendatenbank der IANA, beide gemeinfrei. `node werkzeuge/karte.mjs` erzeugt sie neu und nennt die Zeitzonen, die es dabei berichtigt hat.
+
 ## Auf die Website bringen
 
 1. `make release VERSION=0.1.0` testet lokal, setzt die Version und schiebt den Tag zu GitHub. Dort laufen die Tests noch einmal, danach entsteht das Release mit `astro-0.1.0.zip`.
@@ -30,9 +32,10 @@ Die Listen in `web/listen/` sind vorausgerechnet und liegen im Git. Nach Änderu
 |---|---|
 | `web/` | die Seiten, ohne Buildschritt |
 | `web/listen/` | vorausgerechnete Begegnungen, erzeugt von `werkzeuge/listen.mjs` |
+| `web/karte/` | Landumrisse, Städte und Zeitzonen, erzeugt von `werkzeuge/karte.mjs` |
 | `werkzeuge/` | Skripte hinter den `make`-Zielen |
 | `daten/ephe.sha256` | Prüfsummen der Planetendateien |
-| `tests/` | Tests für Rechnung, Kalender, Listen, Suche und Zeichnung |
+| `tests/` | Tests für Rechnung, Kalender, Listen, Suche, Ortszeit, Himmel und Zeichnung; `skyfield.json` enthält unabhängige Vergleichswerte |
 | `PROJEKT.md` | Stand, Entscheidungen und Referenzwerte |
 
 ## Lizenz
