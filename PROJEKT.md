@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.6.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Dort stehen auch Durchgänge und Bedeckungen. Druckblätter für alle Seiten sind fertig und werden Version 0.7.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.7.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -56,6 +56,8 @@ Version 0.4.0 (44d1909) ebenso geprüft am 25.12.2026: Alle 28 Dateien stimmen �
 Version 0.5.0 (9d75934) ebenso geprüft am 25.12.2026: Alle 33 Dateien stimmen überein. „Finsternisse“ läuft mit der Sonnenfinsternis vom 12.8.2026, der vom 28.5.585 v. Chr. und der Mondfinsternis vom 31.12.2028 ohne Konsolenmeldungen.
 
 Version 0.6.0 (0384789) ebenso geprüft am 25.12.2026: Alle 34 Dateien stimmen überein. Venusdurchgang 2012, Jupiterbedeckung 2034, die Venusdurchgänge um 550 v. Chr. und die Sonnenfinsternis vom 12.8.2026 laufen. Nach einem Update den offenen Tab neu laden: Ein anderer Teil hinter dem `#` allein lädt die neue Version nicht.
+
+Version 0.7.0 (853d12b) ebenso geprüft am 25.12.2026: Alle 36 Dateien stimmen überein. Auf allen fünf Seiten öffnet „Drucken“ die Vorschau, je ein Bericht passt auf eine Seite, auch mit fernem Datum. Der Druckdialog selbst ist dabei nicht geprüft.
 
 ## Navigation (angenommen 25.12.2026)
 
@@ -135,7 +137,7 @@ Gegenprobe:
 
 Rechenzeit in Node: Venus 5000 Jahre 0,4 s; alle Bedeckungen von 100 Jahren weltweit 2,5 s und am Ort 1,6 s. Sehr lange Zeiträume dauern bei Bedeckungen also Minuten; eine neue Suche bricht die laufende ab. Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
 
-## Druckblätter (für 0.7.0, 25.12.2026)
+## Druckblätter (seit 0.7.0, 25.12.2026)
 
 - Knopf „Drucken“ in der Leiste jeder Seite. Er öffnet eine Vorschau mit A4-Blättern, Auswahl des Berichts und seiner Angaben; „Drucken oder als PDF sichern“ ruft den Druckdialog. Escape schließt. Die Blätter sind immer hell und tragen Adresse, Version, Druckdatum und Seitenzahl.
 - Berichte:
@@ -283,5 +285,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-1. Version 0.7.0 veröffentlichen (`make release VERSION=0.7.0`) und auf die Website bringen. Neue Planetendateien sind nicht nötig.
-2. Blick in Safari und Firefox, auch auf die Druckblätter. Danach ist der zweite Umfang fertig; weiter geht es mit den Ideen für später.
+Blick in Safari und Firefox, auch auf die Druckblätter und den Ausdruck. Danach weiter mit den Ideen für später.
