@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.3.1 enthält den ganzen ersten Umfang und läuft unter <https://zenmeister.de/astro/>. Gebaut und bereit für 0.4.0 ist die Seite „Himmel am Ort“. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.4.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seite „Himmel am Ort“. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -51,6 +51,8 @@ Webhosting geprüft am 25.12.2026 mit der eingebauten Seite, Version 0.1.0 (25e0
 
 Version 0.3.1 (0e1950b) auf dem Webhosting geprüft am 25.12.2026, wieder in Chromium: Alle 20 Dateien aus `web/` außer `js/version.js` und `.htaccess` stimmen mit dem Release überein (SHA-256). Suche, Liste und Start mit fernem Datum laufen ohne Konsolenmeldungen.
 
+Version 0.4.0 (44d1909) ebenso geprüft am 25.12.2026: Alle 28 Dateien stimmen überein. „Himmel am Ort“ läuft mit heutigem und mit fernem Datum und mit Weltkarte ohne Konsolenmeldungen.
+
 ## Navigation (angenommen 25.12.2026)
 
 - Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“, „Himmel am Ort“.
@@ -81,7 +83,7 @@ Rechenzeiten über den ganzen Zeitraum in Node: Jupiter–Saturn unter 1° 9 s, 
 
 Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und Werte stehen deshalb im Text neben der Karte. Angezeigt wird die angebrochene Stunde, nicht die gerundete, damit das Datum auch kurz vor Mitternacht stimmt.
 
-## Stand der vierten Seite „Himmel am Ort“ (gebaut 25.12.2026, noch nicht veröffentlicht)
+## Stand der vierten Seite „Himmel am Ort“ (seit 0.4.0, 25.12.2026)
 
 - `himmel.html`: Aufgang, Meridiandurchgang, Untergang und Zeit über dem Horizont für Sonne, Mond und Planeten an einem Kalendertag am Ort; lückenlose Folge von Tag, Dämmerungen und Nacht; Mondphase und die nächsten vier Hauptphasen
 - Drei Bilder: Höhenkurven mit Dämmerung als Hintergrund, Horizontbogen mit Stundenpunkten, Jahresübersicht
@@ -98,7 +100,6 @@ Gegenprobe mit Skyfield und JPL DE421 (`tests/skyfield.json`, sechs Orte, fünf 
 
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
 - Test in Safari und Firefox
-- 0.4.0 veröffentlichen und unter `zenmeister.de/astro/` einbauen; neue Planetendateien sind nicht nötig, neu ist der Ordner `karte/`
 
 ## GitHub-Zugang (getestet am 24.12.2026)
 
@@ -245,4 +246,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-0.4.0 veröffentlichen und einbauen. Danach C, die Seite „Finsternisse“; Ort und Ortszeit aus A werden dort wieder benutzt.
+C, die Seite „Finsternisse“; Ort und Ortszeit aus A werden dort wieder benutzt.
