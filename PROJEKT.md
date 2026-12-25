@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.4.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seite „Himmel am Ort“. Die Seite „Finsternisse“ ist fertig und wird Version 0.5.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.5.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -53,6 +53,8 @@ Version 0.3.1 (0e1950b) auf dem Webhosting geprüft am 25.12.2026, wieder in Chr
 
 Version 0.4.0 (44d1909) ebenso geprüft am 25.12.2026: Alle 28 Dateien stimmen überein. „Himmel am Ort“ läuft mit heutigem und mit fernem Datum und mit Weltkarte ohne Konsolenmeldungen.
 
+Version 0.5.0 (9d75934) ebenso geprüft am 25.12.2026: Alle 33 Dateien stimmen überein. „Finsternisse“ läuft mit der Sonnenfinsternis vom 12.8.2026, der vom 28.5.585 v. Chr. und der Mondfinsternis vom 31.12.2028 ohne Konsolenmeldungen.
+
 ## Navigation (angenommen 25.12.2026)
 
 - Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“, „Himmel am Ort“, „Finsternisse“.
@@ -96,7 +98,7 @@ Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und Werte stehen deshalb im 
 
 Gegenprobe mit Skyfield und JPL DE421 (`tests/skyfield.json`, sechs Orte, fünf Tage zwischen 1950 und 2040): Auf- und Untergänge weichen höchstens 28 s ab, wegen des anderen Modells der Lichtbrechung; Meridiandurchgänge 0,2 s, Höhen 0,0005°, Mondphasen unter 5 s. Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
 
-## Stand der fünften Seite „Finsternisse“ (für 0.5.0, 25.12.2026)
+## Stand der fünften Seite „Finsternisse“ (seit 0.5.0, 25.12.2026)
 
 - `finsternisse.html`: Sonnen- oder Mondfinsternisse, am Ort sichtbar oder weltweit, mit Mindestbedeckung und Zeitraum (2000 v. Chr. bis 3000 n. Chr.). Vorgabe: Sonne, Hannover, 2000 bis 2100, gezeigt wird die nächste kommende.
 - Zu jeder Finsternis: Ablauf mit Uhrzeit, Höhe, Richtung und Bedeckung; Dauer, Größe, sichtbarer Teil; Bild der Stadien, bei der Sonne so gedreht, wie sie am Ort am Himmel steht, beim Mond der Weg durch Halb- und Kernschatten; Weltkarte mit Bedeckung und Zentrallinie oder mit dem Gebiet, in dem der Mond zu sehen ist. Ein Klick auf die Karte wählt den Ort.
@@ -256,5 +258,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-1. Version 0.5.0 veröffentlichen (`make release VERSION=0.5.0`) und auf die Website bringen. Neue Planetendateien sind nicht nötig.
-2. D, Durchgänge und Bedeckungen, sobald bestätigt.
+D, Durchgänge und Bedeckungen, sobald bestätigt.
