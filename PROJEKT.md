@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.5.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Durchgänge und Bedeckungen sind fertig und werden Version 0.6.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.6.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Dort stehen auch Durchgänge und Bedeckungen. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -54,6 +54,8 @@ Version 0.3.1 (0e1950b) auf dem Webhosting geprüft am 25.12.2026, wieder in Chr
 Version 0.4.0 (44d1909) ebenso geprüft am 25.12.2026: Alle 28 Dateien stimmen überein. „Himmel am Ort“ läuft mit heutigem und mit fernem Datum und mit Weltkarte ohne Konsolenmeldungen.
 
 Version 0.5.0 (9d75934) ebenso geprüft am 25.12.2026: Alle 33 Dateien stimmen überein. „Finsternisse“ läuft mit der Sonnenfinsternis vom 12.8.2026, der vom 28.5.585 v. Chr. und der Mondfinsternis vom 31.12.2028 ohne Konsolenmeldungen.
+
+Version 0.6.0 (0384789) ebenso geprüft am 25.12.2026: Alle 34 Dateien stimmen überein. Venusdurchgang 2012, Jupiterbedeckung 2034, die Venusdurchgänge um 550 v. Chr. und die Sonnenfinsternis vom 12.8.2026 laufen. Nach einem Update den offenen Tab neu laden: Ein anderer Teil hinter dem `#` allein lädt die neue Version nicht.
 
 ## Navigation (angenommen 25.12.2026)
 
@@ -114,13 +116,14 @@ Gegenprobe mit Skyfield und JPL DE421 (`tests/skyfield-finsternisse.json`): 54 F
 
 Referenzwerte: Hannover 12.8.2026 MESZ 19:16 bis 20:52 (Sonnenuntergang), 86,2 %; Hannover 7.10.2135 total 2 min 49 s; größte Dauer am 2.8.2027 6 min 23 s; Hannover 2000 bis 2100 42 sichtbare Sonnenfinsternisse. Ganzer Zeitraum: 11.898 Sonnen- und 12.069 Mondfinsternisse, in Node 13 s und 8 s. Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
 
-## Durchgänge und Bedeckungen auf derselben Seite (für 0.6.0, 25.12.2026)
+## Durchgänge und Bedeckungen auf derselben Seite (seit 0.6.0, 25.12.2026)
 
 - Feld „Ereignis“: Sonnenfinsternisse, Mondfinsternisse, Merkur vor der Sonne, Venus vor der Sonne, Mond bedeckt Planeten. Bei Bedeckungen kommt die Wahl des Planeten dazu, Vorgabe Merkur bis Saturn.
 - Übliche Zeiträume: Merkur 2000 bis 2100, Venus 1600 bis 2300, Bedeckungen 2000 bis 2050. Bedeckungen am Taghimmel sind anfangs ausgeblendet („Dämmerung oder Nacht“), weil man sie kaum beobachten kann.
 - Durchgang: vier Kontakte am Ort mit Höhe, Richtung und Positionswinkel; Dauer, sichtbarer Teil, kleinster Abstand; „voll“, „partiell“ oder „voll oder partiell“, wenn es vom Ort abhängt. Bild der Bahn über die Sonne mit Norden oben und Richtung zum Zenit; Karte mit dem Sichtbarkeitsgebiet.
 - Bedeckung: Verschwinden und Auftauchen, heller oder dunkler Mondrand, Tag, Dämmerung oder Nacht; Bild mit Mondphase; Karte nach Tageszeit.
 - Adresse: `finsternisse.html#art=venus&ereignis=2012-6-6`, `#art=bedeckung&planet=saturn&mindest=2&ereignis=2036-12-9-saturn`. `mindest` bei Bedeckungen: 0 auch am Tag, 1 Dämmerung oder Nacht (Vorgabe), 2 Nacht; bei Durchgängen 101 = von Anfang bis Ende zu sehen.
+- Liste (ab 0.6.1): Anfang und Ende gelten für den sichtbaren Teil. Mitte oder Höhepunkt und die Höhe sind „–“, wenn sie am Ort unter dem Horizont liegen; bis 0.6.0 stand dort der Auf- oder Untergang. Mondfinsternisse nennen die Uhrzeiten immer, weil sie überall gleich sind.
 - Rechnung in `web/js/durchgang.js`: Newton-Schritte von einer Konjunktion zur nächsten, dann der kleinste Abstand am Himmel. Ob ein Ereignis irgendwo auf der Erde zu sehen ist, folgt aus der Parallaxe mit abgeplatteter Erde. `finde.js` war dafür nicht nötig.
 - Halbmesser: Sonne 696.000 km, Mond 1738,15 km, Planeten im Mittel nach IAU 2015. Saturn zählt ohne Ringe. Mondberge gehen nicht ein, deshalb sind Sekunden bei Bedeckungen Näherungen.
 
@@ -272,5 +275,5 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-1. Version 0.6.0 veröffentlichen (`make release VERSION=0.6.0`) und auf die Website bringen. Neue Planetendateien sind nicht nötig.
+1. Version 0.6.1 veröffentlichen (`make release VERSION=0.6.1`) und auf die Website bringen, einzeln oder zusammen mit E. Geändert ist nur die Liste auf „Finsternisse“.
 2. E, Druckblätter, sobald bestätigt.

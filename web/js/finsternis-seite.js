@@ -197,6 +197,17 @@ const artAmOrt = (o, f) => (!istFinsternis(f.art)
 
 const nummer = (planet) => BEDECKBAR.find((k) => k.id === planet).nr;
 
+// Anfang, Mitte, Ende und Höhe zur Mitte. Mondfinsternisse haben überall dieselben Zeiten; bei allem anderen zählt,
+// was am Ort zu sehen ist. Liegt die Mitte unter dem Horizont, steht dort keine Zeit.
+function listenzeiten(f, o, tag) {
+  const mond = f.art === "mond";
+  if (!o || (!mond && !o.best)) return ["–", "–", "–", "–"];
+  const mitte = mond ? f.jd : o.kontakte[2], zuSehen = Math.abs((mond ? o.best : o.best.jd) - mitte) < 1e-6;
+  const hoehe = () => `${zahl(Math.max(0, anOrt.himmel.stand(mitte, mond ? 1 : f.art === "bedeckung" ? nummer(f.planet) : 0).hoehe), 0)}°`;
+  const [a, b] = mond ? f.kontakte.kern ?? f.kontakte.halb : [o.sichtbar[0][0], o.sichtbar.at(-1)[1]];
+  return [uhr(a, tag), mond || zuSehen ? uhr(mitte, tag) : "–", uhr(b, tag), zuSehen ? hoehe() : "–"];
+}
+
 function zeigeListe() {
   const mond = zustand.art === "mond", bedeckung = zustand.art === "bedeckung", art = ARTEN[zustand.art];
   $("liste").hidden = false;
@@ -210,16 +221,14 @@ function zeigeListe() {
     const tag = tagVon({ f, o }), knopf = element("a", { href: "#" + (zustand.art === "sonne" ? "" : `art=${zustand.art}`) + adresseFuer(kennung(f)) }, datumstext(eph.swe, tag));
     knopf.addEventListener("click", (e) => { e.preventDefault(); waehle(f); });
     const zeile = element("tr", {}, element("th", { scope: "row" }, knopf), element("td", {}, bedeckung ? NAME[f.planet] : istFinsternis(f.art) ? TYPNAMEN[f.typ] : WELTWEIT[f.typ]), element("td", {}, artAmOrt(o, f)));
-    const felder = !o || (!mond && !o.best) ? ["–", "–", "–", "–"]
-      : !mond ? [uhr(o.sichtbar[0][0], tag), uhr(o.best.jd, tag), uhr(o.sichtbar.at(-1)[1], tag), null]
-      : (() => { const k = f.kontakte.kern ?? f.kontakte.halb; return [uhr(k[0], tag), uhr(f.jd, tag), uhr(k[1], tag), null]; })();
-    if (felder[3] === null) felder[3] = `${zahl(Math.max(0, anOrt.himmel.stand(mond ? o.best : o.best.jd, bedeckung ? nummer(f.planet) : mond ? 1 : 0).hoehe), 0)}°`;
-    zeile.append(...felder.map((x) => element("td", {}, x)));
+    zeile.append(...listenzeiten(f, o, tag).map((x) => element("td", {}, x)));
     if (gleich(kennung(f), zustand.wahl)) zeile.setAttribute("aria-current", "true");
     return zeile;
   }));
   const anzahl = zeilen.filter(passt).length;
-  $("anzahl").textContent = anzahl ? `${anzahl} Treffer${zeilen.length > gezeigt ? `, ${gezeigt} davon gezeigt` : ""}. Ein Klick auf das Datum zeigt mehr dazu oben.${!mond ? "" : " Anfang und Ende gelten für den Kernschatten, wenn es einen gibt, auch unter dem Horizont."}`
+  $("anzahl").textContent = anzahl ? `${anzahl} Treffer${zeilen.length > gezeigt ? `, ${gezeigt} davon gezeigt` : ""}. Ein Klick auf das Datum zeigt mehr dazu oben.${mond
+    ? " Anfang und Ende gelten für den Kernschatten, wenn es einen gibt. Alle Uhrzeiten stehen auch dann da, wenn der Mond unter dem Horizont ist; die Höhe fehlt dann."
+    : ` Anfang und Ende gelten für den sichtbaren Teil; „–“ bei ${art.mitte} heißt: am Ort nicht zu sehen.`}`
     : "Keine Treffer. Ein längerer Zeitraum oder eine kleinere Untergrenze hilft.";
   $("mehr").hidden = zeilen.length <= gezeigt;
   $("mehr").textContent = `${Math.min(SEITENLAENGE, zeilen.length - gezeigt)} weitere zeigen`;
