@@ -176,16 +176,74 @@ Ergebnisse, die eine Suche wiederfinden muss:
 - **Totale Sonnenfinsternis in Hannover** (52,37° N, 9,73° O): 7. Oktober 2135, davor zuletzt 1433
 - **Polnächster Stand:** Thuban um 2800 v. Chr., Polaris um 2100
 
+## Zweiter Umfang (Vorschlag vom 25.12.2026, noch nicht bestätigt)
+
+Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter für alle Seiten. Beide neuen Seiten brauchen einen Ort und eine Ortszeit, deshalb kommt das zuerst.
+
+**A. Ort und Zeit (Grundlage)**
+
+- A1 Ortswahl: Liste größerer Städte, Klick auf eine Weltkarte, Eingabe von Breite und Länge. Karte und Städte aus Natural Earth (gemeinfrei), mitgeliefert; Landumrisse 1:110 Mio. rund 20 KB gepackt, 243 Orte, für Deutschland zu ergänzen.
+- A2 Ort in der Adresse (`ort=52.37,9.73`), wird zwischen den Seiten mitgenommen. Vorgabe Hannover. Gespeichert wird nichts.
+- A3 Umrechnung UT ↔ TT über Delta T, Anzeige in Zonenzeit mit Sommerzeit über `Intl`, vor Einführung der Zonenzeiten mittlere Ortszeit. Die Seite sagt immer dazu, welche Zeit gilt.
+- A4 Test: Sommerzeitwechsel, Datumsgrenze, Orte ohne Zonenzeit, ferne Epochen
+
+**B. Seite „Himmel am Ort“**
+
+- B1 Aufgang, höchster Stand (Kulmination), Untergang, Dauer und größte Höhe für Sonne, Mond und Planeten an einem Tag
+- B2 Bürgerliche, nautische und astronomische Dämmerung; Fälle ohne Auf- oder Untergang und ohne volle Nacht benennen
+- B3 Bild 1: Höhe über dem Horizont im Lauf des Tages, Dämmerungsstufen als Hintergrund
+- B4 Bild 2: Horizontbogen, Höhe über der Himmelsrichtung mit Uhrzeiten, für Sonne und Mond
+- B5 Bild 3: Jahresübersicht von Tag, Dämmerung und Nacht
+- B6 Mondphase und beleuchteter Anteil
+- B7 Luftdruck, Temperatur und Höhe des Ortes einstellbar; Vorgabe 1013,25 hPa und 10 °C
+
+**C. Seite „Finsternisse“**
+
+- C1 Sonnenfinsternisse am Ort: Art, Anfang, Höhepunkt, Ende, Dauer, Größe, bedeckte Fläche in Prozent, Höhe der Sonne; nur der sichtbare Teil zählt
+- C2 Mondfinsternisse: Halbschatten, partiell, total, mit allen Kontaktzeiten und Sichtbarkeit am Ort
+- C3 Liste mit Filter nach Art, Mindestbedeckung und Zeitraum, Adresse und Sprung zum Planetenstand wie bei den anderen Seiten
+- C4 Bild vom Ablauf: Sonnen- oder Mondscheibe in mehreren Stadien
+- C5 Weltkarte mit Zentrallinie der totalen und ringförmigen Finsternisse; Sichtbarkeitsgebiet der Mondfinsternisse
+
+**D. Durchgänge und Bedeckungen (auf der Seite „Finsternisse“)**
+
+- D1 Durchgänge von Venus und Merkur vor der Sonne am Ort: vier Kontakte, kleinster Abstand, Sichtbarkeit. Eigene Rechnung mit der Suche aus `finde.js`, die Bibliothek hat dafür keine Funktion.
+- D2 Der Mond bedeckt Planeten
+- D3 Bild der Bahn über die Sonnenscheibe
+
+**E. Druckblätter für alle Seiten**
+
+- E1 Druckansicht A4 mit Titel, Bild, Kennzahlen, Ort, Zeitraum, Version und Adresse; ohne Bedienelemente, immer hell. Über „Drucken“ entsteht auch das PDF.
+- E2 Je Seite ein Blatt: Planetenstand mit beiden Bildern, Listen als Tabelle mit Zeitstrahl, Tagesblatt, Jahresübersicht, Finsternisblatt
+- E3 Bilder einzeln als SVG und PNG speichern
+- E4 Test in Chromium, Safari und Firefox, hoch und quer
+
+**Reihenfolge:** 0.4.0 = A und B, 0.5.0 = C, 0.6.0 = D, 0.7.0 = E. Die Bilder in B bis D werden gleich so gezeichnet, dass sie sich drucken lassen.
+
+**Probe am 25.12.2026 mit swe3wasm 3.2.0, Ort 52,37° N, 9,73° O, 55 m:**
+
+- Vorhanden und gelaufen: `sol_eclipse_when_loc`, `lun_eclipse_when_loc`, `sol_eclipse_where`, `lun_occult_when_loc`, `rise_trans`, `azalt`, `deltat`
+- Sonnenfinsternis 12.8.2026, MESZ: Anfang 19:16, Höhepunkt 20:09, Bedeckung 86,2 %, Größe 0,885, Sonnenhöhe 5,2°, Sonnenuntergang 20:52. Deckt sich mit den Angaben auf eclipseando.com für Hannover.
+- Sonnenfinsternis 7.10.2135: total, 7:31:50 bis 7:34:39 UT
+- Sonne am 25.12.2026, MEZ: Aufgang 8:30, höchster Stand 12:21, Untergang 16:12, astronomische Dämmerung 6:23 bis 18:19
+- Rechenzeit in Node: alle 79 Sonnenfinsternisse 1900–2100 am Ort 0,5 s; Tageskurven von Sonne und Mond 13 ms; ein Jahr mit neun Sonnenzeiten je Tag 2,7 s, dafür Stützstellen und Interpolation nehmen
+- Venusdurchgänge 2004, 2012 und 2117 findet eine eigene Rechnung.
+
+**Achtung:**
+
+- Die Finsternisfunktionen rechnen Auf- und Untergang ohne Lichtbrechung (12.8.2026: 20:48:40 statt 20:52:15). Zeiten am Horizont immer aus `rise_trans` nehmen.
+- `rise_trans` meldet mit −2, dass es keinen Auf- oder Untergang gibt.
+- Alles, was am Ort hängt, hängt an Delta T. 1 Stunde Fehler verschiebt eine Finsternis um 15 Längengrade. Vorschlag: Seiten für 2000 v. Chr. bis 3000 n. Chr. öffnen und außerhalb der Neuzeit deutlich warnen.
+- Auf- und Untergang sind auch heute nicht sekundengenau: Zwischen 1040 hPa bei −20 °C und 980 hPa bei 30 °C liegen in Hannover am 25.12.2026 knapp zwei Minuten. Deshalb Anzeige auf Minuten.
+
 ## Ideen für später
 
-- Finsternisse für einen Ort, auch historische
-- Transite von Merkur und Venus, gegenseitige Planetenbedeckungen
+- Gegenseitige Planetenbedeckungen
 - Wandernder Polarstern
 - Länge der Jahreszeiten über Jahrtausende
 - Erster Morgenaufgang des Sirius und ägyptischer Kalender
 - Marsschleifen, geozentrisch und heliozentrisch nebeneinander
-- Himmel heute: Auf- und Untergänge, Dämmerung, Mondphase
 
 ## Nächster Schritt
 
-In Safari und Firefox ansehen. Danach aus den Ideen für später wählen.
+In Safari und Firefox ansehen. Danach der zweite Umfang, sobald er bestätigt ist.
