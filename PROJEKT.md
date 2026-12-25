@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 24.12.2026, Version 0.1.0 ist die erste Veröffentlichung. Der Einbau in die Website steht noch aus. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.1.0 ist die erste Veröffentlichung und läuft unter <https://zenmeister.de/astro/>. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -40,20 +40,42 @@ Besonders interessant sind Planetenkonstellationen weit außerhalb der Jahre 120
 - Version oben rechts: im Paket `Version 0.1.0 (Commit)`, in der Vorschau `Entwicklung (Commit)`, bei offenen Änderungen mit Hinweis
 - Die Bahnlinien sind momentane Keplerbahnen und dienen nur der Zeichnung. Die Orte kommen immer aus dem Rechenkern.
 
-Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in den Actions. Nicht geprüft: Safari, Firefox, Webhosting.
+Geprüft: Tests in Node 22 und die Seite in Chromium. Die Tests laufen auch in den Actions. Nicht geprüft: Safari, Firefox.
+
+Webhosting geprüft am 25.12.2026 mit der eingebauten Seite, Version 0.1.0 (25e0cc3), in einem Chromium-Browser:
+
+- Der Rechenkern läuft. Die Längen von Sonne bis Saturn für den 27.2.1953 v. Chr. stimmen auf die angezeigten 0,01° mit den Referenzwerten unten überein. Keine Konsolenmeldungen.
+- `.mjs` kommt als `text/javascript`, `.wasm` als `application/wasm`.
+- Alle 49 Planetendateien sind unter `astro/ephe/` abrufbar, zusammen 119 MB. Geprüft sind Vorhandensein und Größe, nicht die Prüfsummen.
 
 ## Navigation (angenommen 25.12.2026)
 
 - Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“.
 - Treffer einer Suche verlinken auf den Planetenstand mit passendem Datum und passender Auswahl.
-- Die Leiste kommt zusammen mit der zweiten Funktion.
+- Die Leiste gibt es seit der zweiten Funktion. „Datum finden“ kommt hinein, sobald es die Seite gibt.
+
+## Stand der zweiten Seite „Konstellationen“ (gebaut 25.12.2026, noch nicht veröffentlicht)
+
+- Zwei fertige Listen über den ganzen Zeitraum: „Jupiter bei Saturn“ (Winkelabstand unter 3°) und „Merkur bis Saturn“ (Spanne in Länge unter 30°). Filter für Winkel und Zeitraum, Reihenfolge nach Enge oder Datum, je 50 Treffer.
+- Die Listen sind vorausgerechnet (`node werkzeuge/listen.mjs`, rund 2 Minuten) und liegen in `web/listen/`. Zeile: `[jahr, monat, tag, stunde, grad]`, Jahre astronomisch, Zeit TT. Ein Test rechnet 1201–2399 neu und vergleicht.
+- Die Auswahl steht in der Adresse: `konstellationen.html#liste=fuenf-planeten&unter=10&von=-1999&bis=-999&sort=datum`. Vorgaben fehlen darin.
+- Jeder Treffer führt auf den Planetenstand und nimmt diese Auswahl mit. Dort blättern „Vorige“ und „Nächste“ nach Datum durch die gefilterte Liste, „Zur Liste“ führt zurück.
+- Die Suche steckt in `web/js/suche.js`, damit die eigene Suche im Browser sie später mitbenutzt.
+- Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
+
+## Ausbau der Suche (angenommen 25.12.2026)
+
+1. Fertige Listen, Sprung zur Karte, Blättern: gebaut
+2. Eigene Suche: ein Paar mit drei Arten von Abstand (Winkel am Himmel, Winkel um die Sonne, Entfernung im Raum, dort auch mit der Erde) oder eine Gruppe; Zeitraum; auf Wunsch Mindestabstand zur Sonne. Braucht Fortschrittsanzeige und Abbruch. Mit Mond den Zeitraum begrenzen.
+3. Mehrere Bedingungen, die gleichzeitig gelten. „Datum finden“ kann dieselbe Maske nutzen, ergänzt um „Planet steht bei x Grad“.
+
+Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und kleinster Winkel stehen deshalb im Text neben der Karte.
 
 ## Offen
 
-- Einbau unter `zenmeister.de/astro/` nach der Anleitung in `README.md`
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
-- Prüfen, ob das Webhosting `.mjs` als `text/javascript` und `.wasm` als `application/wasm` ausliefert. Die passende `.htaccess` liegt schon in `web/`.
 - Test in Safari und Firefox
+- `make listen` als Ziel im `Makefile` ergänzen (macht der Betreiber, siehe GitHub-Zugang); bis dahin `node werkzeuge/listen.mjs`
 
 ## GitHub-Zugang (getestet am 24.12.2026)
 
@@ -135,8 +157,10 @@ Unabhängig geprüft (Skyfield mit JPL DE440) sind bisher nur Sonne, Mond und Ma
 Ergebnisse, die eine Suche wiederfinden muss:
 
 - **Engste Gruppe Merkur bis Saturn** (fünf Planeten ohne Sonne und Mond), 2400–1800 v. Chr., tageweise: 27. Februar 1953 v. Chr., Spanne 4,36° in Länge. Rechenzeit im Browser 4,4 s für 218.419 Tage.
-- **Jupiter–Saturn dreifach** 7 v. Chr. (kleinster Winkelabstand): 29. Mai 59,1′; 30. September 58,5′; 5. Dezember 63,3′
+- **Jupiter–Saturn dreifach** 7 v. Chr. (kleinster Winkelabstand): 29. Mai 59,1′; 30. September 58,5′; 5. Dezember 63,2′
 - **Nächste sehr enge Jupiter–Saturn-Begegnung:** 15. März 2080, 6,0′
+- **Jupiter–Saturn im ganzen Zeitraum der Daten** (gezählt 25.12.2026, Minima des Winkelabstands): 1511 Begegnungen mit zusammen 2368 Minima unter 3°; davon 1221 unter 1°, 518 unter 0,5°, 100 unter 0,1°. Rechenzeit in Node 29 s bei 4 Tagen Schrittweite.
+- **Gruppen Merkur bis Saturn im ganzen Zeitraum** (gezählt 25.12.2026, stundengenau, Spanne in Länge): 851 unter 30°, 108 unter 15°, 39 unter 10°, 5 unter 5°. Die engsten: 5. Januar 6728, 9 h TT (2,95°), 24. Januar 5874, 7 h TT (2,95°), 27. Februar 1953 v. Chr., 11 h TT (4,31°). Nur um 0 h gerechnet sind die Werte größer, 1953 v. Chr. 4,36°.
 - **Venus zieht vor Jupiter vorbei:** 22. November 2065, kleinster Abstand der Mittelpunkte 0,24′
 - **Transite vor der Sonne:** Merkur 13. November 2032, Venus 11. Dezember 2117
 - **Totale Sonnenfinsternis in Hannover** (52,37° N, 9,73° O): 7. Oktober 2135, davor zuletzt 1433
@@ -154,4 +178,4 @@ Ergebnisse, die eine Suche wiederfinden muss:
 
 ## Nächster Schritt
 
-Eingebaute Seite live ansehen, auch in Safari und Firefox. Danach Punkt 2 des ersten Umfangs: die Suche nach engen Konstellationen.
+Version 0.2.0 veröffentlichen und einbauen. Danach die eigene Suche, Schritt 2 im Ausbau der Suche.

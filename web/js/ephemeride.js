@@ -22,10 +22,10 @@ export async function erstelleEphemeride(initSwe3, quelle) {
   const geladen = new Set();
 
   // Am Rand eines 600-Jahre-Blocks braucht der Kern auch die Nachbardatei, daher ein Tag Vorlauf.
-  async function bereitstellen(jd) {
-    if (!(jd >= JD_MIN && jd <= JD_MAX))
+  async function bereitstellen(jd, bis = jd) {
+    if (!(jd >= JD_MIN && bis <= JD_MAX && jd <= bis))
       throw new RangeError("Die Daten reichen vom 12. August 13000 v. Chr. bis zum 14. Februar 16997.");
-    const namen = swe.ephe_file_names(jd - 1, jd + 1).filter((n) => !geladen.has(n));
+    const namen = swe.ephe_file_names(jd - 1, bis + 1).filter((n) => !geladen.has(n));
     if (!namen.length) return;
     const { failed } = await swe.load_ephe_files(namen, quelle);
     if (failed.length)

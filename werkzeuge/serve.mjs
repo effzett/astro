@@ -6,7 +6,7 @@ import { stand, versionsdatei } from "./stand.mjs";
 
 const port = Number(process.argv[2] ?? 8080);
 const TYPEN = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript",
-  ".mjs": "text/javascript", ".wasm": "application/wasm", ".svg": "image/svg+xml" };
+  ".mjs": "text/javascript", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".json": "application/json" };
 const wurzel = new URL("../", import.meta.url);
 const ORTE = [
   ["/astro/swe3wasm/", new URL("node_modules/swe3wasm/", wurzel)],

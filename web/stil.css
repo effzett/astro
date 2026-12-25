@@ -10,6 +10,10 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+nav { max-width: 1240px; margin: 0 auto; padding: 16px 24px 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+nav a { padding: 6px 0; text-decoration: none; border-bottom: 2px solid transparent; }
+nav a:hover { border-color: var(--linie); }
+nav a[aria-current] { font-weight: 600; border-color: var(--ocker); }
 main {
   max-width: 1240px; margin: 0 auto; padding: 28px 24px;
   display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 40px;
@@ -55,6 +59,26 @@ table input { width: 16px; height: 16px; margin: 0; accent-color: var(--tinte); 
 thead { color: var(--leise); }
 tbody tr { border-top: 1px solid var(--linie); }
 .beispiele { font-size: 14px; }
+.begegnung { margin-bottom: 12px; padding: 10px 0 0; border-top: 2px solid var(--ocker); }
+.begegnung[hidden] { display: none; }
+.begegnung p { margin: 0 0 8px; font-size: 14px; }
+.begegnung .reihe { align-items: center; }
+.begegnung button { font-size: 14px; }
+button:disabled { opacity: .5; cursor: default; }
+
+.listenseite { display: block; }
+.listenseite > :not(footer) { max-width: 860px; }
+.listenseite .tabelle { max-width: 640px; }
+.listenseite td { white-space: nowrap; }
+.paar { display: flex; gap: 8px; }
+.listenseite form { margin: 20px 0 12px; }
+#von, #bis { width: 104px; }
+.listenseite table { font-size: 16px; }
+.listenseite th, .listenseite td { padding-top: 6px; padding-bottom: 6px; }
+.listenseite tbody th { font-weight: 400; }
+.anzahl { margin: 0 0 8px; }
+#mehr { margin-top: 16px; }
+.listenseite footer { margin-top: 32px; }
 .nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 svg { display: block; width: 100%; font-size: 13px; }
@@ -76,5 +100,6 @@ svg .grad { fill: var(--leise); font-size: 12px; }
 .uranus { fill: #7cc4c4; } .neptun { fill: #4566b5; }
 
 @media (max-width: 860px) {
+  nav { padding: 12px 14px 0; }
   main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kopf" "bild" "seite" "band" "fuss"; grid-template-rows: none; padding: 18px 14px; }
 }

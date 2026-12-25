@@ -1,7 +1,8 @@
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { erstelleEphemeride, KOERPER } from "./ephemeride.js";
-import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, plusJahre, tagesbeginn } from "./kalender.js";
+import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, plusJahre, tagesbeginn, tagtext } from "./kalender.js";
 import { liesAdresse, schreibeAdresse } from "./adresse.js";
+import { filtere, gradtext, ladeListe, LISTEN, liesWahl, nachbarn, schreibeWahl, schwelle } from "./listen.js";
 import { zeichneBand, zeichneDraufsicht } from "./ansicht.js";
 import { VERSION } from "./version.js";
 
@@ -19,6 +20,7 @@ const haken = zeilen.map((zeile) => zeile.querySelector("input"));
 const ausgeblendet = new Set();
 
 let eph, jd, staende, laeuft = false, lauf = 0;
+let wahl = null, treffer = null; // Liste, aus der die Karte aufgerufen wurde
 
 const melde = (text = "") => { $("meldung").textContent = text; };
 
@@ -65,10 +67,45 @@ async function zeige(neu) {
     werte.forEach((wert, j) => { zeilen[i].cells[j + 1].textContent = wert || ""; });
   });
   zeichne();
+  zeigeBegegnung();
 }
 
 function merkeAdresse() {
-  history.replaceState(null, "", schreibeAdresse(datumAusJd(eph.swe, jd), [...ausgeblendet]));
+  history.replaceState(null, "", schreibeAdresse(datumAusJd(eph.swe, jd), [...ausgeblendet]) + (wahl ? "&" + schreibeWahl(wahl) : ""));
+}
+
+function zeigeBegegnung() {
+  $("begegnung").hidden = !(wahl && treffer);
+  if ($("begegnung").hidden) return;
+  const { titel, mass } = LISTEN[wahl.liste];
+  const { vorige, genau, naechste, platz } = nachbarn(treffer, datumAusJd(eph.swe, jd));
+  $("begegnungstext").textContent = genau
+    ? `${titel}: ${mass} ${gradtext(genau[4])} um ${genau[3]} h TT. Nr. ${platz} von ${treffer.length} unter ${schwelle(wahl.unter)}, nach Datum.`
+    : `${titel}: An diesem Tag steht nichts in der Liste.`;
+  for (const [id, zeile, text] of [["vorige", vorige, "Vorige"], ["naechste", naechste, "Nächste"]]) {
+    $(id).disabled = !zeile;
+    $(id).textContent = zeile ? `${text}: ${tagtext({ jahr: zeile[0], monat: zeile[1], tag: zeile[2] })}` : `${text}: keine`;
+  }
+  $("zurliste").href = "konstellationen.html#" + schreibeWahl(wahl);
+}
+
+function blaettere(richtung) {
+  springe(() => jdAusDatum(eph.swe, ...nachbarn(treffer, datumAusJd(eph.swe, jd))[richtung].slice(0, 3)));
+}
+
+async function nimmListe() {
+  const neu = wahl = liesWahl(location.hash);
+  treffer = null;
+  zeigeBegegnung();
+  if (!neu) return;
+  try {
+    const zeilen = filtere(await ladeListe(neu.liste), neu);
+    if (wahl !== neu) return; // inzwischen gilt eine andere Liste
+    treffer = zeilen;
+    zeigeBegegnung();
+  } catch (fehler) {
+    if (wahl === neu) melde(fehler.message);
+  }
 }
 
 function halte() {
@@ -127,6 +164,7 @@ function heute() {
 function ausAdresse() {
   const { datum, ohne } = liesAdresse(location.hash);
   if (ohne) blendeAus(ohne);
+  nimmListe();
   return datum ? jdAusDatum(eph.swe, ...datum) : heute();
 }
 
@@ -145,6 +183,7 @@ function verdrahte() {
     knopf.addEventListener("click", () => springe(() => tagesbeginn(jd) + Number(knopf.dataset.tage)));
   for (const knopf of document.querySelectorAll("[data-jahre]"))
     knopf.addEventListener("click", () => springe(() => plusJahre(eph.swe, tagesbeginn(jd), Number(knopf.dataset.jahre))));
+  for (const richtung of ["vorige", "naechste"]) $(richtung).addEventListener("click", () => blaettere(richtung));
   $("massstab").addEventListener("change", zeichne);
   const auswahl = (ids) => { blendeAus(ids); merkeAdresse(); };
   $("tabelle").addEventListener("change", () => auswahl(haken.filter((h) => !h.checked).map((h) => h.value)));

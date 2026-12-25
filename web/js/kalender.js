@@ -39,8 +39,8 @@ export function plusJahre(swe, jd, n) {
   }
 }
 
-export function datumstext(swe, jd) {
-  const { jahr, monat, tag } = datumAusJd(swe, jd);
+export const datumstext = (swe, jd) => tagtext(datumAusJd(swe, jd));
+export function tagtext({ jahr, monat, tag }) {
   const h = historischesJahr(jahr);
   return `${tag}. ${MONATE[monat - 1]} ${h.jahr}${h.vChr ? " v. Chr." : ""}`;
 }

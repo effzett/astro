@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Konstellationen der Planeten</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="js/konstellationen.js"></script>
+</head>
+<body>
+<nav aria-label="Seiten">
+  <a href="./">Planetenstand</a>
+  <a href="konstellationen.html" aria-current="page">Konstellationen</a>
+</nav>
+<main class="listenseite">
+  <header>
+    <div class="titel"><h1>Konstellationen</h1><p id="version" class="version"></p></div>
+    <p id="titel" class="datum">Liste wird geladen</p>
+    <p id="erklaerung" class="leise"></p>
+  </header>
+
+  <form id="wahl">
+    <label>Liste <select id="liste"></select></label>
+    <label><span id="mass">Abstand</span> <select id="unter"></select></label>
+    <div class="paar">
+      <label>Von Jahr <input id="von" type="number" min="1" max="17000" placeholder="Anfang"></label>
+      <label>Zählung <select id="vonaera"><option value="v">v. Chr.</option><option value="n">n. Chr.</option></select></label>
+    </div>
+    <div class="paar">
+      <label>Bis Jahr <input id="bis" type="number" min="1" max="17000" placeholder="Ende"></label>
+      <label>Zählung <select id="bisaera"><option value="n">n. Chr.</option><option value="v">v. Chr.</option></select></label>
+    </div>
+    <label>Reihenfolge <select id="sort"><option value="enge">Engste zuerst</option><option value="datum">Nach Datum</option></select></label>
+  </form>
+  <p id="meldung" class="meldung" role="alert"></p>
+  <p id="anzahl" class="anzahl" role="status"></p>
+  <div class="tabelle">
+    <table>
+      <caption>Ein Klick auf das Datum zeigt die Planeten an diesem Tag.</caption>
+      <thead><tr><th scope="col">Datum</th><th scope="col">Stunde (TT)</th><th scope="col" id="spalte">Abstand</th></tr></thead>
+      <tbody id="treffer"></tbody>
+    </table>
+  </div>
+  <button type="button" id="mehr" hidden></button>
+
+  <footer>
+    <p>Die Listen reichen von 13000 v. Chr. bis 16997 und sind mit der Swiss Ephemeris vorausgerechnet, ohne Gewähr. Bis 4. Oktober 1582 gilt der julianische Kalender. TT ist die Terrestrische Zeit; in fernen Jahrhunderten weicht sie um Stunden bis Tage von der Uhrzeit nach der Erddrehung ab.</p>
+    <p>Ob eine Begegnung zu sehen war, sagt die Liste nicht: Nahe bei der Sonne geht sie im Tageslicht unter.</p>
+    <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>.</p>
+  </footer>
+</main>
+<noscript>Diese Seite braucht JavaScript.</noscript>
+</body>
+</html>

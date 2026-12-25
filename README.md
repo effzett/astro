@@ -1,6 +1,6 @@
 # Astro
 
-Astronomische Berechnungen, die vollständig im Browser laufen. Die erste Seite zeigt die Planeten in der Ekliptik zu einem beliebigen Datum zwischen 13000 v. Chr. und 16997 n. Chr.: von oben auf das Sonnensystem gesehen und als Band am Himmel.
+Astronomische Berechnungen, die vollständig im Browser laufen. Die Seite „Planetenstand“ zeigt die Planeten in der Ekliptik zu einem beliebigen Datum zwischen 13000 v. Chr. und 16997 n. Chr.: von oben auf das Sonnensystem gesehen und als Band am Himmel. „Konstellationen“ listet enge Begegnungen von Jupiter und Saturn und enge Gruppen der fünf hellen Planeten; jeder Treffer führt auf den Planetenstand dieses Tages.
 
 ## Loslegen
 
@@ -14,6 +14,8 @@ make test
 
 `make` ohne Ziel zeigt alle Abläufe.
 
+Die Listen in `web/listen/` sind vorausgerechnet und liegen im Git. Nach Änderungen an der Suche rechnet `node werkzeuge/listen.mjs` sie neu; das dauert rund zwei Minuten und braucht alle Planetendateien.
+
 ## Auf die Website bringen
 
 1. `make release VERSION=0.1.0` testet lokal, setzt die Version und schiebt den Tag zu GitHub. Dort laufen die Tests noch einmal, danach entsteht das Release mit `astro-0.1.0.zip`.
@@ -26,10 +28,11 @@ make test
 
 | Ort | Inhalt |
 |---|---|
-| `web/` | die Seite, ohne Buildschritt |
+| `web/` | die Seiten, ohne Buildschritt |
+| `web/listen/` | vorausgerechnete Begegnungen, erzeugt von `werkzeuge/listen.mjs` |
 | `werkzeuge/` | Skripte hinter den `make`-Zielen |
 | `daten/ephe.sha256` | Prüfsummen der Planetendateien |
-| `tests/` | Tests für Rechnung, Kalender und Zeichnung |
+| `tests/` | Tests für Rechnung, Kalender, Listen und Zeichnung |
 | `PROJEKT.md` | Stand, Entscheidungen und Referenzwerte |
 
 ## Lizenz
