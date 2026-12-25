@@ -113,7 +113,7 @@ Das Repository muss also öffentlich gefüllt sein, bevor die Seite online geht.
 
 1. **Jahreszählung:** Die Bibliothek zählt astronomisch. Jahr 0 ist 1 v. Chr., −1952 ist 1953 v. Chr.
 2. **Kalender:** Vor dem 15.10.1582 julianisch rechnen (`SE_JUL_CAL` = 0), danach gregorianisch (`SE_GREG_CAL` = 1).
-3. **Dateigrenzen:** Genau am Rand eines 600-Jahre-Blocks wird auch die Nachbardatei gebraucht, sonst kommt „file not found“. Abhilfe, getestet: die Dateinamen mit einem Tag Vorlauf abfragen, also `ephe_file_names(jd - 1, jd_ende + 1)`.
+3. **Dateigrenzen:** Genau am Rand eines 600-Jahre-Blocks wird auch die Nachbardatei gebraucht, sonst kommt „file not found“. Abhilfe, getestet: die Dateinamen mit einem Tag Vorlauf abfragen, also `ephe_file_names(jd - 1, jd_ende + 1)`. Ohne Dateien reicht das bis zum 30. Dezember 2399. Die Actions haben nur acht Testdateien: Tests über andere Zeiträume laufen lokal durch und scheitern dort.
 4. **Delta T:** Ferne Epochen in Terrestrischer Zeit rechnen (`calc`, nicht `calc_ut`). Delta T beträgt um 3000 v. Chr. rund 20 Stunden, um 10000 v. Chr. rund 5 Tage, und ist nur extrapoliert. Mondstand zu einer Ortszeit und Sichtbarkeit von Finsternissen sind dort spekulativ.
 5. **Fehler:** Die Funktionen werfen bei Rechenfehlern keine Ausnahme. Immer `retflag < 0` prüfen und `serr` anzeigen.
 6. **Lokale Vorschau:** WebAssembly lädt nicht über `file://`. Es braucht einen kleinen Webserver (`make serve`).
