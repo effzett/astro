@@ -2,6 +2,7 @@ import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { schreibeAdresse } from "./adresse.js";
 import { ARTEN, bedingungstext, HOECHSTENS, kurzname, liesSuche, pruefe, schreibeSuche, unbeteiligt, werttext } from "./bedingungen.js";
 import { erstelleEphemeride, KOERPER } from "./ephemeride.js";
+import { element, richteDruckEin, SEITEN, zeichneZeitstrahl } from "./druck.js";
 import { dauertext, finde, zeitraum } from "./finde.js";
 import { datumAusJd, datumstext, historischesJahr, tagesbeginn } from "./kalender.js";
 import { anzeigestunde } from "./suche.js";
@@ -24,12 +25,6 @@ const jahrtext = (jahr) => { const h = historischesJahr(jahr); return h.jahr + (
 const melde = (text = "") => { $("meldung").textContent = text; };
 
 // Formular
-
-function element(name, eigenschaften = {}, ...kinder) {
-  const e = Object.assign(document.createElement(name), eigenschaften);
-  e.append(...kinder);
-  return e;
-}
 
 function baueZeile(b) {
   const a = ARTEN[b.art], nr = ++naechsteNr;
@@ -176,7 +171,31 @@ function ausAdresse() {
   if (s && (history.state?.gesucht || dateien(s) <= 10)) starte(s);
 }
 
+// Druckblatt
+
+function berichte() {
+  if (!gesucht || $("abbrechen").hidden === false) throw new Error("Erst suchen, dann drucken.");
+  if (!treffer.length) throw new Error("Keine Treffer, also nichts zu drucken.");
+  const s = gesucht, swe = eph.swe, viele = s.bedingungen.length > 1, beste = $("sort").value === "beste";
+  return [{
+    id: "liste", titel: "Liste der Treffer",
+    felder: () => [{ id: "spalten", titel: "Spalten", werte: [[1, "1"], [2, "2"]], vorgabe: s.bedingungen.length > 2 ? 1 : 2 }, SEITEN, { id: "strahl", titel: "Zeitstrahl", werte: [[true, "mit"], [false, "ohne"]], vorgabe: true }],
+    baue(b, w) {
+      b.kopf("Datum finden", `${jahrtext(s.von)} bis ${jahrtext(s.bis)}, ${anzahltext(treffer.length)}, ${beste ? "beste zuerst" : "nach Datum"}`);
+      b.fuege(element("h2", {}, viele ? "Bedingungen, alle gleichzeitig erfüllt" : "Bedingung"), element(viele ? "ol" : "p", { className: viele ? "bedingungsliste" : "" }, ...(viele ? s.bedingungen.map((x) => element("li", {}, bedingungstext(x))) : [bedingungstext(s.bedingungen[0])])));
+      if (zusatz) b.text(zusatz.trim());
+      const jahr = (jd) => { const d = datumAusJd(swe, jd); return d.jahr + (d.monat - 0.5) / 12; };
+      if (w.strahl) b.bild("Zeitstrahl", (svg) => zeichneZeitstrahl(svg, treffer.map((t) => ({ jahr: jahr(t.best), wert: t.guete })), { von: s.von, bis: s.bis + 1, text: () => "", jahrtext }), { text: `Jeder Punkt ist ein Treffer; je höher, desto besser ist die ${viele ? "erste " : ""}Bedingung erfüllt.` });
+      b.tabelle(["Datum", "Std.", ...s.bedingungen.map((x, i) => (viele ? `${i + 1}.` : "Wert")), "Dauer"],
+        (beste ? treffer.toSorted((x, y) => x.guete - y.guete) : treffer).map((t) => [datumstext(swe, tagesbeginn(t.best)), String(anzeigestunde(t.best)), ...s.bedingungen.map((x, i) => werttext(x, t.werte[i])), dauertext(t).replace(/ Stunden?/, " h")]),
+        { spalten: w.spalten, seiten: w.seiten, was: "Treffern" });
+      b.text(`${viele ? "Die nummerierten Spalten gehören zu den Bedingungen oben. " : ""}Datum und Stunde (Std.) in Terrestrischer Zeit nennen den Zeitpunkt, an dem die ${viele ? "erste " : ""}Bedingung am besten erfüllt ist.`, "klein");
+    },
+  }];
+}
+
 $("version").textContent = VERSION;
+richteDruckEin(berichte);
 $("suche").addEventListener("input", nachAenderung);
 $("suche").addEventListener("submit", (e) => {
   e.preventDefault();

@@ -1,5 +1,6 @@
 import { schreibeAdresse } from "./adresse.js";
-import { tagtext } from "./kalender.js";
+import { richteDruckEin, SEITEN, zeichneZeitstrahl } from "./druck.js";
+import { historischesJahr, tagtext } from "./kalender.js";
 import { filtere, gradtext, ladeListe, LISTEN, liesWahl, schreibeWahl, schwelle, SEITENLAENGE } from "./listen.js";
 import { liesZeitraum, zeigeZeitraum } from "./zeitfelder.js";
 import { VERSION } from "./version.js";
@@ -78,6 +79,28 @@ function ausAdresse() {
   zeige();
 }
 
+// Druckblatt
+
+const jahrtext = (jahr) => { const h = historischesJahr(jahr); return h.jahr + (h.vChr ? " v. Chr." : ""); };
+function berichte() {
+  if (!geladen.has(wahl.liste)) throw new Error("Die Liste ist noch nicht geladen.");
+  const { titel, mass, erklaerung } = LISTEN[wahl.liste], alle = geladen.get(wahl.liste), treffer = filtere(alle, wahl);
+  if (!treffer.length) throw new Error("Keine Treffer, also nichts zu drucken.");
+  return [{
+    id: "liste", titel: "Liste der Begegnungen",
+    felder: () => [{ id: "spalten", titel: "Spalten", werte: [[1, "1"], [2, "2"], [3, "3"]], vorgabe: 2 }, SEITEN, { id: "strahl", titel: "Zeitstrahl", werte: [[true, "mit"], [false, "ohne"]], vorgabe: true }],
+    baue(b, w) {
+      const von = wahl.von ?? alle[0][0], bis = wahl.bis ?? alle.at(-1)[0];
+      b.kopf(titel, `${mass} unter ${schwelle(wahl.unter)}, ${jahrtext(von)} bis ${jahrtext(bis)}, ${treffer.length} Treffer, ${wahl.sort === "enge" ? "engste zuerst" : "nach Datum"}`);
+      b.text(erklaerung);
+      if (w.strahl) b.bild("Zeitstrahl", (svg) => zeichneZeitstrahl(svg, treffer.map(([j, m, , , g]) => ({ jahr: j + (m - 0.5) / 12, wert: g })), { von, bis: bis + 1, text: gradtext, jahrtext }), { text: `Jeder Punkt ist ein Treffer; je höher, desto kleiner ${mass === "Spanne" ? "die Spanne" : "der Abstand"}.` });
+      const folge = wahl.sort === "enge" ? treffer.toSorted((x, y) => x[4] - y[4]) : treffer;
+      b.tabelle(["Datum", "Std.", mass], folge.map(([jahr, monat, tag, stunde, grad]) => [tagtext({ jahr, monat, tag }), stunde, gradtext(grad)]), { spalten: w.spalten, seiten: w.seiten, was: "Treffern" });
+      b.text("Std.: Stunde in Terrestrischer Zeit. Bis 4. Oktober 1582 gilt der julianische Kalender.", "klein");
+    },
+  }];
+}
+
 $("version").textContent = VERSION;
 $("liste").replaceChildren(...Object.entries(LISTEN).map(([id, l]) => new Option(l.titel, id)));
 // "input" statt "change": Sonst baut sich die Liste erst beim Klick auf einen Treffer neu auf und verschluckt ihn.
@@ -86,3 +109,4 @@ $("wahl").addEventListener("submit", (e) => e.preventDefault());
 $("mehr").addEventListener("click", () => setze({ zeige: wahl.zeige + SEITENLAENGE }));
 addEventListener("hashchange", ausAdresse);
 ausAdresse();
+richteDruckEin(berichte);

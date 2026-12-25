@@ -1,5 +1,6 @@
 // Seite „Finsternisse“: Finsternisse von Sonne und Mond, Durchgänge vor der Sonne, Bedeckungen durch den Mond
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
+import { datenliste, element, richteDruckEin, SEITEN, tabelle } from "./druck.js";
 import { BEDECKBAR, durchgangsgitter, erstelleDurchgang, geozentrisch, mondlicht, sammleDurchgaenge } from "./durchgang.js";
 import { erstelleEphemeride, JD_MAX } from "./ephemeride.js";
 import { bedeckungsgitter, erstelleOertlich, groesste, mondbahn, mondgitter, sammle, TYPNAMEN, zentrallinie } from "./finsternis.js";
@@ -53,11 +54,6 @@ const gleich = (a, b) => a && b && a.join() === b.join();
 function kurzdauer(tage) {
   const s = Math.round(tage * 86400);
   return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s` : dauer(tage);
-}
-function element(name, eigenschaften = {}, ...kinder) {
-  const e = Object.assign(document.createElement(name), eigenschaften);
-  e.append(...kinder);
-  return e;
 }
 
 // Uhrzeit am Ort; liegt sie an einem anderen Tag als dem genannten, steht der Tag dabei.
@@ -185,6 +181,7 @@ async function rechne(neu, halten = true) {
   }
 }
 
+const artWeltweit = (f) => (f.art === "bedeckung" ? NAME[f.planet] : istFinsternis(f.art) ? TYPNAMEN[f.typ] : WELTWEIT[f.typ]);
 const TAGESZEIT = ["am Tag", "in der Dämmerung", "bei Nacht"];
 const WELTWEIT = { voll: "voll", partiell: "partiell", gemischt: "voll oder partiell" };
 const artAmOrt = (o, f) => (!istFinsternis(f.art)
@@ -208,6 +205,10 @@ function listenzeiten(f, o, tag) {
   return [uhr(a, tag), mond || zuSehen ? uhr(mitte, tag) : "–", uhr(b, tag), zuSehen ? hoehe() : "–"];
 }
 
+const listenhinweis = (mond, art) => (mond
+  ? "Anfang und Ende gelten für den Kernschatten, wenn es einen gibt. Alle Uhrzeiten stehen auch dann da, wenn der Mond unter dem Horizont ist; die Höhe fehlt dann."
+  : `Anfang und Ende gelten für den sichtbaren Teil; „–“ bei ${art.mitte} heißt: am Ort nicht zu sehen.`);
+
 function zeigeListe() {
   const mond = zustand.art === "mond", bedeckung = zustand.art === "bedeckung", art = ARTEN[zustand.art];
   $("liste").hidden = false;
@@ -220,15 +221,13 @@ function zeigeListe() {
   $("treffer").replaceChildren(...zeilen.slice(0, gezeigt).map(({ f, o }) => {
     const tag = tagVon({ f, o }), knopf = element("a", { href: "#" + (zustand.art === "sonne" ? "" : `art=${zustand.art}`) + adresseFuer(kennung(f)) }, datumstext(eph.swe, tag));
     knopf.addEventListener("click", (e) => { e.preventDefault(); waehle(f); });
-    const zeile = element("tr", {}, element("th", { scope: "row" }, knopf), element("td", {}, bedeckung ? NAME[f.planet] : istFinsternis(f.art) ? TYPNAMEN[f.typ] : WELTWEIT[f.typ]), element("td", {}, artAmOrt(o, f)));
+    const zeile = element("tr", {}, element("th", { scope: "row" }, knopf), element("td", {}, artWeltweit(f)), element("td", {}, artAmOrt(o, f)));
     zeile.append(...listenzeiten(f, o, tag).map((x) => element("td", {}, x)));
     if (gleich(kennung(f), zustand.wahl)) zeile.setAttribute("aria-current", "true");
     return zeile;
   }));
   const anzahl = zeilen.filter(passt).length;
-  $("anzahl").textContent = anzahl ? `${anzahl} Treffer${zeilen.length > gezeigt ? `, ${gezeigt} davon gezeigt` : ""}. Ein Klick auf das Datum zeigt mehr dazu oben.${mond
-    ? " Anfang und Ende gelten für den Kernschatten, wenn es einen gibt. Alle Uhrzeiten stehen auch dann da, wenn der Mond unter dem Horizont ist; die Höhe fehlt dann."
-    : ` Anfang und Ende gelten für den sichtbaren Teil; „–“ bei ${art.mitte} heißt: am Ort nicht zu sehen.`}`
+  $("anzahl").textContent = anzahl ? `${anzahl} Treffer${zeilen.length > gezeigt ? `, ${gezeigt} davon gezeigt` : ""}. Ein Klick auf das Datum zeigt mehr dazu oben. ${listenhinweis(mond, art)}`
     : "Keine Treffer. Ein längerer Zeitraum oder eine kleinere Untergrenze hilft.";
   $("mehr").hidden = zeilen.length <= gezeigt;
   $("mehr").textContent = `${Math.min(SEITENLAENGE, zeilen.length - gezeigt)} weitere zeigen`;
@@ -278,12 +277,16 @@ function zeigeEinzeln() {
   zeichne();
 }
 
+let blatt = null; // Tabelle und Angaben des gezeigten Ereignisses, für den Druck
+const kontaktzeile = (r) => [r.name, r.uhr, r.unten ? "unter dem Horizont" : `${zahl(Math.max(0, r.hoehe))}°`, r.unten ? "" : `${zahl(r.richtung, 0)}° ${richtungstext(r.richtung)}`, r.wert];
+
 function fuelle(titel, spalte, reihen, daten) {
+  blatt = { titel, spalte, daten, reihen };
   $("kontakttitel").textContent = titel;
   $("wertspalte").textContent = spalte;
   $("kontakte").replaceChildren(...reihen.sort((a, b) => a.jd - b.jd).map((r) => {
-    const zeile = element("tr", r.unten ? { className: "aus" } : {}, element("th", { scope: "row" }, r.name));
-    zeile.append(...[r.uhr, r.unten ? "unter dem Horizont" : `${zahl(Math.max(0, r.hoehe))}°`, r.unten ? "" : `${zahl(r.richtung, 0)}° ${richtungstext(r.richtung)}`, r.wert].map((x) => element("td", {}, x)));
+    const [name, ...rest] = kontaktzeile(r), zeile = element("tr", r.unten ? { className: "aus" } : {}, element("th", { scope: "row" }, name));
+    zeile.append(...rest.map((x) => element("td", {}, x)));
     return zeile;
   }));
   $("daten").replaceChildren(...daten.filter(Boolean).flatMap(([a, b]) => [element("dt", {}, a), element("dd", {}, b)]));
@@ -314,7 +317,7 @@ function zeigeSonne(f, o, tag, oertlich) {
       o.best && ["Zu sehen", `${dauer(o.sichtbar.reduce((s, [a, b]) => s + b - a, 0))}${o.sichtbar[0][1] - o.sichtbar[0][0] < c4 - c1 - 1e-6 ? ` von ${dauer(c4 - c1)}` : ""}`],
       ...daten]);
     const zeiten = [c1, c1 + (m - c1) / 3, c1 + ((m - c1) * 2) / 3, m, m + (c4 - m) / 3, m + ((c4 - m) * 2) / 3, c4];
-    stadien = zeiten.map((jd) => ({ ...oertlich.ansicht(jd), zeit: uhrzeit(zustand.zone, jd, zustand.ort.laenge, tagAm(jd)), text: oben(jd) ? prozent(oertlich.bedeckung(jd).bedeckung) : "unter dem Horizont", unten: !oben(jd) }));
+    stadien = zeiten.map((jd) => ({ ...oertlich.ansicht(jd), zeit: uhrzeit(zustand.zone, jd, zustand.ort.laenge, tagAm(jd)), text: oben(jd) ? prozent(oertlich.bedeckung(jd).bedeckung) : "nicht zu sehen", unten: !oben(jd) }));
   } else fuelle("Der Schatten des Mondes trifft diesen Ort nicht.", "Bedeckt", [], daten);
   $("ablauftext").textContent = stadien ? "Die Sonne, wie sie am Ort am Himmel steht, der Zenit ist oben. Stadien unter dem Horizont sind blass." : "";
   $("welttext").textContent = "Farbe: größte Bedeckung, die dort bei Sonne über dem Horizont zu sehen ist." +
@@ -340,7 +343,7 @@ function zeigeMond(f, o, tag, oertlich) {
   $("welttext").textContent = `Wo der Mond ${kern ? "im Kernschatten" : "im Halbschatten"} zu sehen ist. Ein Klick auf die Karte wählt den Ort.`;
   legende("mondsicht", ["zum Teil", "von Anfang bis Ende"]);
   const stationen = punkte.map(([jd, name]) => ({ ...bahn.lage(jd), name, zeit: uhrzeit(zustand.zone, jd, zustand.ort.laenge, tagAm(jd)) }));
-  bild = { ablauf: (svg) => zeichneSchatten(svg, bahn, stationen), welt: { gitter: mondgitter(swe, f), schwellen: [1, 2], art: "mondsicht", ort: zustand.ort } };
+  bild = { ablauf: (svg, druck) => zeichneSchatten(svg, bahn, stationen, druck ? 225 : undefined), welt: { gitter: mondgitter(swe, f), schwellen: [1, 2], art: "mondsicht", ort: zustand.ort } };
 }
 
 const bogen = (grad) => { const s = Math.round(grad * 3600); return s < 60 ? `${s}″` : `${Math.floor(s / 60)}′ ${String(s % 60).padStart(2, "0")}″`; };
@@ -376,7 +379,7 @@ function zeigeDurchgang(f, o, tag, oertlich) {
   $("ablauftext").textContent = teile ? `Weg ${name === "Venus" ? "der Venus" : "des Merkur"} vor der Sonne, Himmelsnorden ist oben, Osten links. Der Strich am Rand zeigt zur Mitte des Durchgangs nach oben zum Zenit. Positionswinkel zählen am Sonnenrand von Norden über Osten.${name === "Merkur" ? " Merkur ist der Deutlichkeit halber zu groß gezeichnet." : ""}` : "";
   $("welttext").textContent = "Wo die Sonne während des Durchgangs über dem Horizont steht. Ein Klick auf die Karte wählt den Ort.";
   legende("mondsicht", ["zum Teil", "von Anfang bis Ende"]);
-  bild = { ablauf: (svg) => (teile ? zeichneBahn(svg, teile) : leere(svg)), welt: { gitter: durchgangsgitter(swe, f), schwellen: [1, 2], art: "mondsicht", ort: zustand.ort } };
+  bild = { ablauf: (svg, druck) => (teile ? zeichneBahn(svg, teile, druck ? 98 : undefined) : leere(svg)), welt: { gitter: durchgangsgitter(swe, f), schwellen: [1, 2], art: "mondsicht", ort: zustand.ort } };
 }
 
 function zeigeBedeckung(f, o, tag, oertlich) {
@@ -396,7 +399,7 @@ function zeigeBedeckung(f, o, tag, oertlich) {
   $("ablauftext").textContent = teile ? `Weg ${name === "Venus" ? "der Venus" : `des ${name}`} hinter dem Mond, Himmelsnorden ist oben, Osten links. Der Strich am Rand zeigt nach oben zum Zenit. Die Winkel zählen am Mondrand von Norden über Osten.` : "";
   $("welttext").textContent = "Wo die Bedeckung über dem Horizont zu sehen ist und wie dunkel der Himmel dort ist. Ein Klick auf die Karte wählt den Ort.";
   legende("bedeckt", ["am Tag", "in der Dämmerung", "bei Nacht"]);
-  bild = { ablauf: (svg) => (teile ? zeichneBahn(svg, { ...teile, licht }) : leere(svg)), welt: { gitter: durchgangsgitter(swe, f), schwellen: [1, 2, 3], art: "bedeckt", ort: zustand.ort } };
+  bild = { ablauf: (svg, druck) => (teile ? zeichneBahn(svg, { ...teile, licht }, druck ? 98 : undefined) : leere(svg)), welt: { gitter: durchgangsgitter(swe, f), schwellen: [1, 2, 3], art: "bedeckt", ort: zustand.ort } };
 }
 
 const leere = (svg) => { svg.innerHTML = ""; svg.style.height = "0"; };
@@ -404,6 +407,41 @@ function zeichne() {
   if (!bild) return;
   bild.ablauf($("ablauf"));
   if (land) zeichneWelt($("welt"), land, bild.welt);
+}
+
+// Druckblätter
+
+function berichte() {
+  if (!anOrt || !zeilen.length) throw new Error("Es gibt noch kein Ergebnis zum Drucken.");
+  const i = platz(), art = ARTEN[zustand.art], mond = zustand.art === "mond", bedeckung = zustand.art === "bedeckung";
+  const legendenkopie = () => { const l = element("ul", { className: "legende" }); l.innerHTML = $("legende").innerHTML; return l; };
+  const liste = {
+    id: "liste", titel: "Liste", felder: () => [{ ...SEITEN, vorgabe: 2 }],
+    baue(b, w) {
+      b.kopf(`${art.mehrzahl} ${jahrtext(zustand.von)} bis ${jahrtext(zustand.bis)}`, `${zustand.umfang === "ort" ? "Sichtbar in" : "Weltweit, Angaben für"} ${ortswahl.beschreibung(zustand, [zeilen[0].f.jd, zeilen.at(-1).f.jd])}` +
+        (zustand.mindest && !$("mindest").disabled ? ` Mindestens: ${MINDEST[zustand.art].find(([x]) => x === zustand.mindest)[1]}.` : ""));
+      b.tabelle(["Datum", bedeckung ? "Planet" : "Weltweit", "Am Ort", "Anfang", art.mitte, "Ende", "Höhe"], zeilen.filter(passt).map(({ f, o }) => { const tag = tagVon({ f, o }); return [datumstext(eph.swe, tag), artWeltweit(f), artAmOrt(o, f), ...listenzeiten(f, o, tag)]; }), { seiten: w.seiten, was: "Treffern" });
+      b.text(listenhinweis(mond, art), "klein");
+    },
+  };
+  if (i < 0 || !bild) return [liste];
+  const { f, o } = zeilen[i];
+  return [{
+    id: "ereignis", titel: istFinsternis(zustand.art) ? "Blatt zur Finsternis" : bedeckung ? "Blatt zur Bedeckung" : "Blatt zum Durchgang",
+    felder: () => [{ id: "karte", titel: "Weltkarte", werte: [[true, "mit"], [false, "ohne"]], vorgabe: true }],
+    baue(b, w) {
+      b.kopf(datumstext(eph.swe, tagVon({ f, o })), ueberschrift(f, o));
+      b.text(ortswahl.beschreibung(zustand, [f.jd]));
+      if ($("warnung").textContent) b.text($("warnung").textContent);
+      if ($("ablauftext").textContent) b.bild("Ablauf", (svg) => bild.ablauf(svg, true), { text: $("ablauftext").textContent });
+      if (blatt.reihen.length) b.fuege(tabelle(["", "Uhrzeit", "Höhe", "Richtung", blatt.spalte], blatt.reihen.map((r) => kontaktzeile(r)), "fett"));
+      else b.text(blatt.titel);
+      b.fuege(datenliste(blatt.daten));
+      // Die Karte füllt den Rest des Blatts; sie ist doppelt so breit wie hoch.
+      if (w.karte && land) b.bild("Weltkarte", (svg) => zeichneWelt(svg, land, bild.welt), { klasse: "weltkarte", breite: `${Math.floor(Math.min(695, (b.rest - 95) * 2))}px`, text: $("welttext").textContent.replace(" Ein Klick auf die Karte wählt den Ort.", ""), legende: legendenkopie() }).classList.add("mittig");
+      if (f.art !== "mond" && !bedeckung) b.text("Nie ohne geeigneten Augenschutz in die Sonne sehen.", "klein");
+    },
+  }, liste];
 }
 
 function ausAdresse() {
@@ -426,6 +464,7 @@ function verdrahte() {
     }
   });
   $("filter").noValidate = true;
+  richteDruckEin(berichte);
   // Wer den Zeitraum nicht geändert hat, bekommt den üblichen der neuen Art.
   let vorher = $("art").value;
   $("art").addEventListener("focus", () => { vorher = $("art").value; });

@@ -1,4 +1,5 @@
 // Die drei Bilder der Seite „Himmel am Ort“ und die Mondscheibe, als SVG
+// hoehe, hoechstens und feld begrenzen die Höhe der Bilder auf den Druckblättern.
 import { platziere } from "./beschriftung.js";
 
 const n = (x) => +x.toFixed(1);
@@ -15,16 +16,18 @@ function namen(svg, spitzen, breite) {
 }
 
 // kurven: [{ k, punkte: [{ jd, hoehe, richtung }] }], stunden: [{ jd, text }], jetzt: Weltzeit oder null
-export function zeichneTag(svg, { von, bis, abschnitte, kurven, stunden, jetzt }) {
+export function zeichneTag(svg, { von, bis, abschnitte, kurven, stunden, jetzt, hoehe }) {
   const breite = svg.clientWidth;
   if (!breite) return;
-  const links = 40, rechts = 10, oben = 10, hoehe = breite < 600 ? 280 : 360, unten = hoehe - 28;
+  const links = 40, rechts = 10, oben = 10;
+  hoehe ??= breite < 600 ? 280 : 360;
+  const unten = hoehe - 28;
   const top = obergrenze(kurven), tief = -20;
   const x = (jd) => links + ((jd - von) / (bis - von)) * (breite - links - rechts);
   const y = (h) => oben + ((top - h) / (top - tief)) * (unten - oben);
   svg.setAttribute("viewBox", `0 0 ${breite} ${hoehe}`);
   svg.style.height = `${hoehe}px`;
-  let bild = `<clipPath id="tagfeld"><rect x="${links}" y="${oben}" width="${breite - links - rechts}" height="${unten - oben}"/></clipPath>`;
+  let bild = `<clipPath id="${svg.id}-feld"><rect x="${links}" y="${oben}" width="${breite - links - rechts}" height="${unten - oben}"/></clipPath>`;
   for (const a of abschnitte) bild += `<rect class="stufe${a.stufe}" x="${n(x(a.von))}" y="${oben}" width="${n(x(a.bis) - x(a.von) + 0.3)}" height="${unten - oben}"/>`;
   for (let h = -10; h <= top; h += top > 50 && h > 0 ? 20 : 10)
     if (h) bild += `<path class="hilfslinie" d="M${links} ${n(y(h))}H${breite - rechts}"/><text class="grad" text-anchor="end" x="${links - 6}" y="${n(y(h))}">${h}°</text>`;
@@ -35,7 +38,7 @@ export function zeichneTag(svg, { von, bis, abschnitte, kurven, stunden, jetzt }
     bild += `<path class="hilfslinie" d="M${n(x(s.jd))} ${oben}V${unten}"/><text class="grad" text-anchor="middle" x="${n(x(s.jd))}" y="${unten + 14}">${s.text}</text>`;
   });
   // Unter dem Horizont liegt ein Schleier, damit Sichtbares hervortritt.
-  bild += `<g clip-path="url(#tagfeld)">`;
+  bild += `<g clip-path="url(#${svg.id}-feld)">`;
   const spitzen = [];
   for (const { k, punkte } of kurven) {
     const d = linie(punkte.map((p) => ({ x: x(p.jd), y: y(p.hoehe) })));
@@ -50,11 +53,11 @@ export function zeichneTag(svg, { von, bis, abschnitte, kurven, stunden, jetzt }
 }
 
 // Höhe über der Himmelsrichtung. Auf der Nordhalbkugel steht Süden in der Mitte, auf der Südhalbkugel Norden.
-export function zeichneHorizont(svg, { kurven, breitengrad, stunden }) {
+export function zeichneHorizont(svg, { kurven, breitengrad, stunden, hoechstens = 340 }) {
   const breite = svg.clientWidth;
   if (!breite) return;
   const mitte = breitengrad >= 0 ? 180 : 0, rand = 14;
-  const top = obergrenze(kurven), jeGrad = Math.min(breite < 600 ? 4 : 5, 340 / top);
+  const top = obergrenze(kurven), jeGrad = Math.min(breite < 600 ? 4 : 5, hoechstens / top);
   const oben = 14, boden = oben + top * jeGrad, hoehe = boden + 34;
   const x = (r) => breite / 2 + ((((r - mitte + 540) % 360) - 180) / 360) * (breite - 2 * rand);
   const y = (h) => boden - h * jeGrad;
@@ -100,10 +103,10 @@ export function zeichneHorizont(svg, { kurven, breitengrad, stunden }) {
 }
 
 // tage: je Kalendertag { grenzen: [[anfang, ende] | null, …] } in Stunden am Ort; monate: [{ tag, text }]
-export function zeichneJahr(svg, { tage, monate, gewaehlt }) {
+export function zeichneJahr(svg, { tage, monate, gewaehlt = null, feld }) {
   const breite = svg.clientWidth;
   if (!breite) return;
-  const links = 40, rechts = 10, oben = 8, unten = oben + (breite < 600 ? 220 : 300), hoehe = unten + 26;
+  const links = 40, rechts = 10, oben = 8, unten = oben + (feld ?? (breite < 600 ? 220 : 300)), hoehe = unten + 26;
   const je = (breite - links - rechts) / tage.length;
   const x = (i) => links + i * je, y = (h) => oben + (h / 24) * (unten - oben);
   svg.setAttribute("viewBox", `0 0 ${breite} ${hoehe}`);
@@ -131,7 +134,7 @@ export function zeichneJahr(svg, { tage, monate, gewaehlt }) {
     if (i) bild += `<path class="hilfslinie" d="M${n(x(tag))} ${oben}V${unten}"/>`;
     bild += `<text class="grad" text-anchor="middle" x="${n(x((tag + ende) / 2))}" y="${unten + 14}">${je * 30 < 34 ? text[0] : text}</text>`;
   });
-  bild += `<path class="jetzt" d="M${n(x(gewaehlt + 0.5))} ${oben}V${unten}"/>`;
+  if (gewaehlt !== null) bild += `<path class="jetzt" d="M${n(x(gewaehlt + 0.5))} ${oben}V${unten}"/>`;
   svg.innerHTML = bild;
 }
 

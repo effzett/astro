@@ -1,9 +1,11 @@
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { schreibeAdresse, liesAdresse } from "./adresse.js";
+import { element, nebeneinander, neuesSvg, richteDruckEin, tabelle } from "./druck.js";
 import { erstelleEphemeride } from "./ephemeride.js";
 import { AM_HIMMEL, erstelleHimmel, mondphase, naechstePhasen, PHASEN, phasenname, richtungstext, STUFEN } from "./himmel.js";
 import { zeichneHorizont, zeichneJahr, zeichneMond, zeichneTag } from "./himmelsbilder.js";
 import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, tagesbeginn } from "./kalender.js";
+import { jahrestabelle, monatstabelle, monatstage, wochentag } from "./monat.js";
 import { erstelleOrtswahl } from "./ortswahl.js";
 import { dauer, lokal, tagesgrenzen, uhrzeit, weltzeit } from "./ortszeit.js";
 import { VERSION } from "./version.js";
@@ -120,6 +122,7 @@ async function zeige(neu, ersatz = false) {
       tag: { von, bis, abschnitte, stunden, jetzt: jetzt >= von && jetzt < bis ? jetzt : null },
       horizont: { breitengrad: breite, stunden: stunden.slice(0, 24) },
       jahr: { tage: jahrestage, monate, gewaehlt: neu.tag - jahresanfang },
+      daten: { koerper, abschnitte, phase, phasen, uhr, ganz: bis - von },
       mond: phase.winkel, kurven: new Map(), kurve: (k) => himmel.kurve(k.nr, von, bis, 288),
     };
     $("ergebnis").hidden = false;
@@ -143,6 +146,82 @@ function zeichne() {
   zeichneMond($("mondbild"), bilder.mond, zustand.ort.breite < 0);
 }
 
+const legende = () => { const l = element("ul", { className: "legende" }); l.innerHTML = $("legende").innerHTML; return l; };
+const gewaehlteKurven = () => AM_HIMMEL.filter((k) => zustand.zeige.includes(k.id)).map((k) => bilder.kurven.get(k.id));
+
+// Kleiner Mond für die vier Hauptphasen, Norden oben
+function phasenbild(phase) {
+  const e = element("span", { className: "phasenbild" });
+  e.innerHTML = `<svg viewBox="-6 -6 12 12" aria-hidden="true"><circle class="mondlicht" r="5"/>${phase === 2 ? "" : `<path class="mondschatten" d="${phase === 0 ? "M0 -5A5 5 0 0 1 0 5A5 5 0 0 1 0 -5z" : `M0 -5A5 5 0 0 ${phase === 1 ? 0 : 1} 0 5z`}"/>`}<circle class="mondrand" r="5"/></svg>`;
+  return e;
+}
+
+// Druckblätter
+
+function berichte() {
+  if (!bilder) throw new Error("Noch gibt es keinen Tag zum Drucken.");
+  const { swe } = eph, { jahr, monat } = datumAusJd(swe, zustand.tag), h = historischesJahr(jahr), jahrtext = `${h.jahr}${h.vChr ? " v. Chr." : ""}`;
+  const { titel, zone } = ortswahl.angaben(zustand), beobachter = ortswahl.beobachter(zustand);
+  const zeitangabe = (jds) => ortswahl.beschreibung(zustand, jds).slice(titel.length + 2), hinweis = $("hinweis").textContent;
+  const kurz = (t) => `${wochentag(t)} ${datumAusJd(swe, t).tag}.`;
+  return [{
+    id: "tag", titel: "Tagesblatt",
+    felder: () => [{ id: "welche", titel: "Tabelle", werte: [["alle", "alle Himmelskörper"], ["angehakt", "nur angehakte"]], vorgabe: "alle" },
+      { id: "bild", titel: "Zweites Bild", werte: [["horizont", "Weg über den Horizont"], ["jahr", "Tag und Nacht im Jahr"], ["ohne", "keines"]], vorgabe: "horizont" }],
+    baue(b, w) {
+      const { koerper, abschnitte, phase, phasen, uhr, ganz } = bilder.daten, kurven = gewaehlteKurven(), { laenge } = zustand.ort;
+      b.kopf(`${wochentag(zustand.tag)}, ${datumstext(swe, zustand.tag)}`, `Himmel über ${titel}. ${zeitangabe([bilder.tag.von, bilder.tag.bis - 1e-4])}`);
+      b.bild("Hoehenkurven", (svg) => zeichneTag(svg, { ...bilder.tag, kurven, hoehe: 270, jetzt: null }), { legende: legende() });
+      const mitWinkel = (liste, winkel) => (liste.length ? liste.map((e) => `${uhr(e.jd)}, ${winkel(e)}`).join(" / ") : "–"), richtung = (e) => `${zahl(e.richtung, 0)}°`;
+      const links = tabelle(["", "Aufgang, Richtung", "Höchster Stand", "Untergang, Richtung", "Dauer"], koerper.filter(({ k }) => w.welche === "alle" || zustand.zeige.includes(k.id)).map((x) => [x.k.name,
+        mitWinkel(x.auf, richtung), mitWinkel(x.oben, (e) => `${zahl(e.hoehe)}°`), mitWinkel(x.unter, richtung), x.dauer >= ganz - 1e-6 ? "ganzer Tag" : x.dauer ? dauer(x.dauer) : "–"]), "fett");
+      const rechts = element("div", {}, tabelle(["Tag und Nacht", "von", "bis"], abschnitte.map((a) => [STUFEN[a.stufe].name.replace("Dämmerung", "Dämm."), uhr(a.von), uhr(a.bis)])));
+      b.fuege(nebeneinander("max-content minmax(0, 1fr)", links, rechts));
+      const mond = element("div", { className: "mond" }), text = element("div", {}, element("p", {}, `${phasenname(phase)}, ${zahl(phase.anteil * 100, 0)} % beleuchtet`),
+        element("ul", {}, ...phasen.slice(0, 2).map((p) => { const t = tagesbeginn(lokal(zone, p.jd, laenge) + 0.5 / 1440); return element("li", {}, `${PHASEN[p.phase]}: ${datumstext(swe, t)}`); })));
+      rechts.append(mond);
+      const scheibe = neuesSvg();
+      scheibe.setAttribute("class", "mondbild");
+      mond.append(scheibe, text);
+      zeichneMond(scheibe, bilder.mond, zustand.ort.breite < 0);
+      if (w.bild === "horizont" && kurven.length) b.bild("Horizont", (svg) => zeichneHorizont(svg, { ...bilder.horizont, kurven, hoechstens: 185 }), { text: "Weg über den Horizont. Die Punkte liegen eine Stunde auseinander, die Zahlen nennen die Uhrzeit." });
+      if (w.bild === "jahr") b.bild("Jahr", (svg) => zeichneJahr(svg, { ...bilder.jahr, feld: 185 }), { text: `Tag, Dämmerung und Nacht im Jahr ${jahrtext}. Die Linie markiert den ${datumstext(swe, zustand.tag)}.` });
+      if (hinweis) b.text(hinweis, "klein");
+    },
+  }, {
+    id: "monat", titel: "Monatstabelle",
+    felder: () => [{ id: "inhalt", titel: "Inhalt", werte: [["sonnemond", "Sonne und Mond"], ...AM_HIMMEL.map((k) => [k.id, k.name])], vorgabe: "sonnemond" },
+      { id: "monat", titel: "Monat", werte: MONATE.map((name, i) => [i + 1, `${name} ${jahrtext}`]), vorgabe: monat },
+      { id: "anzahl", titel: "Umfang", werte: [[1, "1 Monat"], [2, "2 Monate"]], vorgabe: 1 }],
+    async baue(b, w) {
+      const zwei = w.anzahl === 2, monate = [[jahr, w.monat], ...(zwei ? [w.monat === 12 ? [jahr + 1, 1] : [jahr, w.monat + 1]] : [])];
+      const tage = monate.map(([j, m]) => monatstage(swe, j, m)), name = ([j, m]) => { const x = historischesJahr(j); return `${MONATE[m - 1]} ${x.jahr}${x.vChr ? " v. Chr." : ""}`; };
+      await eph.bereitstellen(tage[0][0] - 3, tage.at(-1).at(-1) + 40);
+      const wer = w.inhalt === "sonnemond" ? "Sonne und Mond" : AM_HIMMEL.find((k) => k.id === w.inhalt).name;
+      b.kopf(`${wer}, ${monate.map(name).join(" und ")}`, `${titel}. ${zeitangabe([tage[0][0], ...tage.map((t) => t.at(-1) + 0.9)])}`);
+      const teile = monate.map(([j, m], i) => { const t = monatstabelle(eph, beobachter, zone, j, m, w.inhalt, zwei, kurz); return element("div", {}, ...(zwei ? [element("h2", {}, name(monate[i]))] : []), tabelle(t.kopf, t.zeilen.map((z) => Object.assign(z.map((x) => (x.text ? [...(x.phase === null ? [] : [phasenbild(x.phase)]), x.text] : x)), { klasse: z.klasse })))); });
+      b.fuege(nebeneinander(`repeat(${teile.length}, minmax(0, 1fr))`, ...teile));
+      const mond = w.inhalt === "sonnemond" || w.inhalt === "mond";
+      b.text(`„–“: kein Auf- oder Untergang an diesem Tag; „immer“: den ganzen Tag über dem Horizont.${w.inhalt === "sonnemond" && !zwei ? " Nacht heißt: Sonne tiefer als 18° unter dem Horizont." : ""}` +
+        `${w.inhalt === "sonne" && !zwei ? " Bürgerliche Dämmerung: Sonne bis 6°, Nacht: tiefer als 18° unter dem Horizont." : ""}`, "klein");
+      if (mond) b.fuege(element("p", { className: "klein phasenliste" }, ...PHASEN.map((p, i) => element("span", {}, phasenbild(i), p))));
+      const himmel = erstelleHimmel(eph, beobachter), alle = tage.flat(), feld = Math.min(170, b.rest - 80);
+      if (feld > 60) b.bild("Tag und Nacht", (svg) => zeichneJahr(svg, { feld,
+        tage: alle.map((t) => ({ grenzen: himmel.sonnentag(t + 0.5 - beobachter.laenge / 360).grenzen.map((g) => g && g.map((x) => (lokal(zone, x, beobachter.laenge) - t) * 24)) })),
+        monate: alle.map((t, i) => ({ tag: i, text: String(datumAusJd(swe, t).tag) })).filter((_, i) => !zwei || i % 2 === 0) }), { legende: legende() });
+    },
+  }, {
+    id: "jahr", titel: "Sonne im Jahr",
+    baue(b) {
+      b.kopf(`Die Sonne im Jahr ${jahrtext}`, `${titel}. ${zeitangabe([jdAusDatum(swe, jahr, 1, 15), jdAusDatum(swe, jahr, 7, 15)])}`);
+      b.bild("Tag und Nacht", (svg) => zeichneJahr(svg, { ...bilder.jahr, gewaehlt: null, feld: 330 }), { legende: legende(), text: "Uhrzeit von oben nach unten." });
+      b.tabelle(["Tag", "Aufgang", "Untergang", "Länge", "Höhe"], jahrestabelle(eph, beobachter, zone, jahr, (t) => { const d = datumAusJd(swe, t); return `${d.tag}. ${MONATE[d.monat - 1]}`; }), { spalten: 2 });
+      b.text("Länge: Zeit zwischen Auf- und Untergang. Höhe: höchster Stand der Sonne über dem Horizont.", "klein");
+      if (hinweis) b.text(hinweis, "klein");
+    },
+  }];
+}
+
 // Heutiger Kalendertag am Ort
 const heute = (z) => tagesbeginn(lokal(ortswahl.angaben(z).zone, jdJetzt(), z.ort.laenge));
 
@@ -163,6 +242,7 @@ function bei(id, ereignis, tun) {
 }
 
 function verdrahte() {
+  richteDruckEin(berichte);
   bei("tagwahl", "submit", () => {
     const jahr = Number($("jahr").value);
     if (!(jahr >= 1)) throw new RangeError("Ein Jahr 0 gibt es in dieser Zählung nicht: Auf 1 v. Chr. folgt 1 n. Chr.");

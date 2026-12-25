@@ -3,9 +3,11 @@ import { bedingungstext, kurzname, liesSuche, schreibeSuche, werttext } from "./
 import { erstelleEphemeride, JD_MAX, JD_MIN, KOERPER } from "./ephemeride.js";
 import { dauertext, nachbartreffer, trefferAmTag, zeitraum } from "./finde.js";
 import { astronomischesJahr, datumAusJd, datumstext, historischesJahr, jdAusDatum, MONATE, plusJahre, tagesbeginn, tagtext } from "./kalender.js";
+import { element, richteDruckEin, tabelle as drucktabelle } from "./druck.js";
 import { liesAdresse, ortsteil, schreibeAdresse } from "./adresse.js";
 import { filtere, gradtext, ladeListe, LISTEN, liesWahl, nachbarn, schreibeWahl, schwelle } from "./listen.js";
 import { zeichneBand, zeichneDraufsicht } from "./ansicht.js";
+import { monatstage, wochentag } from "./monat.js";
 import { anzeigestunde } from "./suche.js";
 import { VERSION } from "./version.js";
 
@@ -245,7 +247,49 @@ function ausAdresse() {
   return datum ? jdAusDatum(eph.swe, ...datum) : heute();
 }
 
+// Druckblätter
+
+const KOPF = ["", "Länge", "Breite", "Länge", "Abstand (AE)"];
+function berichte() {
+  halte();
+  if (!staende) throw new Error("Noch gibt es keinen Stand zum Drucken.");
+  const sichtbar = staende.filter(({ k }) => !ausgeblendet.has(k.id));
+  if (!sichtbar.length) throw new Error("Es ist kein Himmelskörper angehakt.");
+  const tag = tagesbeginn(jd), { jahr, monat, gregorianisch } = datumAusJd(eph.swe, tag), kalender = gregorianisch ? "Gregorianischer Kalender" : "Julianischer Kalender";
+  return [{
+    id: "stand", titel: "Planetenstand",
+    felder: () => [{ id: "massstab", titel: "Abstände", werte: [...$("massstab").options].map((o) => [o.value, o.text]), vorgabe: $("massstab").value }],
+    baue(b, w) {
+      b.kopf(datumstext(eph.swe, tag), `Planeten in der Ekliptik. 0 Uhr Terrestrische Zeit, ${kalender}, julianisches Datum ${tage.format(tag)}`);
+      if (!$("begegnung").hidden && $("begegnungstext").textContent) b.text($("begegnungstext").textContent);
+      b.bild("Draufsicht", (svg) => zeichneDraufsicht(svg, sichtbar, w.massstab), { klasse: "draufsicht", breite: "455px", text: "Blick von Norden. Gestrichelt liegt die Bahn südlich der Ekliptik." }).classList.add("mittig");
+      const zeilen = sichtbar.map(({ k, helio, geo }) => [k.name, geo ? `${grad.format(geo.laenge)}°` : "", geo ? `${grad.format(geo.breite)}°` : "", helio ? `${grad.format(helio.laenge)}°` : "", helio ? ae.format(helio.abstand) : ""]);
+      const t = drucktabelle(KOPF, zeilen, "fett");
+      t.tHead.prepend(element("tr", {}, element("th"), element("th", { colSpan: 2 }, "von der Erde aus"), element("th", { colSpan: 2 }, "von der Sonne aus")));
+      b.fuege(t);
+      b.bild("Himmelsband", (svg) => zeichneBand(svg, sichtbar), { text: "Von der Erde aus gesehen, 10° nördlich und südlich der Ekliptik. Osten liegt links." });
+    },
+  }, {
+    id: "monat", titel: "Längen im Monat",
+    felder: () => [{ id: "von", titel: "Gesehen", werte: [["geo", "von der Erde aus"], ["helio", "von der Sonne aus"]], vorgabe: "geo" }],
+    async baue(b, w) {
+      const liste = sichtbar.filter((s) => s[w.von]).map((s) => s.k), alle = monatstage(eph.swe, jahr, monat), h = historischesJahr(jahr);
+      if (!liste.length) throw new Error("Für die angehakten Himmelskörper gibt es diese Längen nicht.");
+      await eph.bereitstellen(alle[0], alle.at(-1));
+      b.kopf(`${MONATE[monat - 1]} ${h.jahr}${h.vChr ? " v. Chr." : ""}`, `Ekliptikale Länge ${w.von === "geo" ? "von der Erde" : "von der Sonne"} aus, täglich 0 Uhr Terrestrische Zeit, ${kalender}`);
+      const rechne = w.von === "geo" ? eph.geozentrisch : eph.heliozentrisch;
+      b.tabelle(["Tag", ...liste.map((k) => k.name)], alle.map((t) => {
+        const zeile = [`${wochentag(t)} ${datumAusJd(eph.swe, t).tag}.`, ...liste.map((k) => { const x = rechne(t, k.nr); return `${grad.format(x.laenge)}°${x.vLaenge < 0 ? " r" : ""}`; })];
+        if (wochentag(t) === "So") zeile.klasse = "sonntag";
+        return zeile;
+      }));
+      b.text(`Längen zählen vom Frühlingspunkt des Tages.${w.von === "geo" ? " r: rückläufig, die Länge nimmt ab." : ""}`, "klein");
+    },
+  }];
+}
+
 function verdrahte() {
+  richteDruckEin(berichte);
   $("wahl").addEventListener("submit", (e) => {
     e.preventDefault();
     springe(() => {

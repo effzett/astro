@@ -17,21 +17,21 @@ export function zeichneAblauf(svg, stadien, total) {
     const zeile = Math.floor(i / proZeile), inZeile = Math.min(proZeile, stadien.length - zeile * proZeile);
     const x = breite / 2 + (i - zeile * proZeile - (inZeile - 1) / 2) * feld, y = 20 + r + zeile * hoch;
     const mx = x + s.x * r, my = y - s.y * r, korona = total && Math.hypot(s.x, s.y) < s.r - 0.999;
-    bild += `<g${s.unten ? ' class="unsichtbar"' : ""}><clipPath id="stadium${i}"><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * (korona ? 1.35 : 1) + 0.5)}"/></clipPath>` +
+    bild += `<g${s.unten ? ' class="unsichtbar"' : ""}><clipPath id="${svg.id}-stadium${i}"><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * (korona ? 1.35 : 1) + 0.5)}"/></clipPath>` +
       (korona ? `<circle class="korona" cx="${n(x)}" cy="${n(y)}" r="${n(r * 1.3)}"/>` : "") +
-      `<circle class="sonne" cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/><circle class="mondvorne" clip-path="url(#stadium${i})" cx="${n(mx)}" cy="${n(my)}" r="${n(s.r * r)}"/>` +
+      `<circle class="sonne" cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/><circle class="mondvorne" clip-path="url(#${svg.id}-stadium${i})" cx="${n(mx)}" cy="${n(my)}" r="${n(s.r * r)}"/>` +
       `<text class="hell stark" text-anchor="middle" x="${n(x)}" y="${n(y + r + 22)}">${s.zeit}</text><text class="hell" text-anchor="middle" x="${n(x)}" y="${n(y + r + 39)}">${s.text}</text></g>`;
   });
   svg.innerHTML = bild;
 }
 
 // bahn aus finsternis.js, punkte: [{ x, y, rm, zeit, name }] in zeitlicher Folge, in Grad um die Schattenmitte
-export function zeichneSchatten(svg, bahn, punkte) {
+export function zeichneSchatten(svg, bahn, punkte, hoechstens = 400) {
   const breite = svg.clientWidth;
   if (!breite) return;
   const rm = punkte[0].rm, halbbreit = bahn.halb + 2.3 * rm;
-  const proGrad = Math.min((breite - 20) / (2 * halbbreit), (breite < 600 ? 280 : 400) / (2 * bahn.halb + 0.1));
-  const hoch = 2 * bahn.halb * proGrad, oben = 12, my = oben + hoch / 2, hoehe = hoch + 78, mx = breite / 2;
+  const proGrad = Math.min((breite - 20) / (2 * halbbreit), (breite < 600 ? 280 : hoechstens) / (2 * bahn.halb + 0.1));
+  const hoch = 2 * bahn.halb * proGrad, oben = 12, my = oben + hoch / 2, hoehe = hoch + 78 + (zweizeilig(punkte, breite) ? 14 : 0), mx = breite / 2;
   const x = (g) => mx + g * proGrad, y = (g) => my - g * proGrad;
   svg.setAttribute("viewBox", `0 0 ${breite} ${n(hoehe)}`);
   svg.style.height = `${n(hoehe)}px`;
@@ -43,25 +43,27 @@ export function zeichneSchatten(svg, bahn, punkte) {
   bild += `<path class="mondweg" d="M${n(x(erster.x))} ${n(y(erster.y))}L${n(x(letzter.x))} ${n(y(letzter.y))}"/>`;
   punkte.forEach((p, i) => {
     const cx = n(x(p.x)), cy = n(y(p.y)), r = n(p.rm * proGrad);
-    bild += `<clipPath id="vollmond${i}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle class="mondlicht" cx="${cx}" cy="${cy}" r="${r}"/>` +
-      `<g clip-path="url(#vollmond${i})"><circle class="aufmondhalb" cx="${mx}" cy="${n(my)}" r="${n(bahn.halb * proGrad)}"/><circle class="aufmondkern" cx="${mx}" cy="${n(my)}" r="${n(bahn.kern * proGrad)}"/></g><circle class="mondkante" cx="${cx}" cy="${cy}" r="${r}"/>`;
+    bild += `<clipPath id="${svg.id}-vollmond${i}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle class="mondlicht" cx="${cx}" cy="${cy}" r="${r}"/>` +
+      `<g clip-path="url(#${svg.id}-vollmond${i})"><circle class="aufmondhalb" cx="${mx}" cy="${n(my)}" r="${n(bahn.halb * proGrad)}"/><circle class="aufmondkern" cx="${mx}" cy="${n(my)}" r="${n(bahn.kern * proGrad)}"/></g><circle class="mondkante" cx="${cx}" cy="${cy}" r="${r}"/>`;
   });
   svg.innerHTML = bild + beschrifte(punkte.map((p) => ({ ...p, x: x(p.x), y: y(p.y) + p.rm * proGrad })), breite, oben + hoch + 16);
 }
 
-// Uhrzeit und Name unter dem Bild, mit einer Linie zum Punkt; auf schmalen Schirmen nur die Uhrzeit
+// Uhrzeit und Name unter dem Bild, mit einer Linie zum Punkt. Auf schmalen Schirmen nur die Uhrzeit, bei engen Spalten der Name
+// auf zwei Zeilen.
+const zweizeilig = (punkte, breite) => breite >= 600 && breite / punkte.length < 130;
 function beschrifte(punkte, breite, unten) {
   const spalte = Math.min(136, (breite - 8) / punkte.length), xs = verteile(punkte.map((p) => p.x), punkte.map(() => spalte), breite);
   return punkte.map((p, i) => `<path class="zeiger" d="M${n(p.x)} ${n(p.y)}V${n(unten)}L${n(xs[i])} ${n(unten + 10)}"/><text class="hell stark" text-anchor="middle" x="${n(xs[i])}" y="${n(unten + 21)}">${p.zeit}</text>` +
-    (breite >= 600 ? `<text class="hell" text-anchor="middle" x="${n(xs[i])}" y="${n(unten + 37)}">${p.name}</text>` : "")).join("");
+    (breite < 600 ? [] : zweizeilig(punkte, breite) ? p.name.split(/ (?=\S+$)/) : [p.name]).map((t, z) => `<text class="hell" text-anchor="middle" x="${n(xs[i])}" y="${n(unten + 37 + 14 * z)}">${t}</text>`).join("")).join("");
 }
 
 // weg und stationen: [{ x, y, r }] in Halbmessern der großen Scheibe um deren Mitte, Norden oben, Osten links; zenit: Positionswinkel.
 // licht: { winkel, anteil } der Beleuchtung, wenn die Scheibe der Mond ist; sonst ist es die Sonne.
-export function zeichneBahn(svg, { weg, stationen, zenit, licht }) {
+export function zeichneBahn(svg, { weg, stationen, zenit, licht }, hoechstens = 190) {
   const breite = svg.clientWidth;
   if (!breite) return;
-  const r = Math.min(190, (breite - 24) / 2.5), mx = breite / 2, my = 30 + r, hoehe = 2 * r + 124;
+  const r = Math.min(hoechstens, (breite - 24) / 2.5), mx = breite / 2, my = 30 + r, hoehe = 2 * r + 124;
   const x = (p) => n(mx + p.x * r), y = (p) => n(my - p.y * r), linie = (teil) => teil.map((p, i) => `${i ? "L" : "M"}${x(p)} ${y(p)}`).join("");
   svg.setAttribute("viewBox", `0 0 ${breite} ${n(hoehe)}`);
   svg.style.height = `${n(hoehe)}px`;

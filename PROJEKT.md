@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.6.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Dort stehen auch Durchgänge und Bedeckungen. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 25.12.2026, Version 0.6.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Dort stehen auch Durchgänge und Bedeckungen. Druckblätter für alle Seiten sind fertig und werden Version 0.7.0. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -123,7 +123,7 @@ Referenzwerte: Hannover 12.8.2026 MESZ 19:16 bis 20:52 (Sonnenuntergang), 86,2 %
 - Durchgang: vier Kontakte am Ort mit Höhe, Richtung und Positionswinkel; Dauer, sichtbarer Teil, kleinster Abstand; „voll“, „partiell“ oder „voll oder partiell“, wenn es vom Ort abhängt. Bild der Bahn über die Sonne mit Norden oben und Richtung zum Zenit; Karte mit dem Sichtbarkeitsgebiet.
 - Bedeckung: Verschwinden und Auftauchen, heller oder dunkler Mondrand, Tag, Dämmerung oder Nacht; Bild mit Mondphase; Karte nach Tageszeit.
 - Adresse: `finsternisse.html#art=venus&ereignis=2012-6-6`, `#art=bedeckung&planet=saturn&mindest=2&ereignis=2036-12-9-saturn`. `mindest` bei Bedeckungen: 0 auch am Tag, 1 Dämmerung oder Nacht (Vorgabe), 2 Nacht; bei Durchgängen 101 = von Anfang bis Ende zu sehen.
-- Liste (ab 0.6.1): Anfang und Ende gelten für den sichtbaren Teil. Mitte oder Höhepunkt und die Höhe sind „–“, wenn sie am Ort unter dem Horizont liegen; bis 0.6.0 stand dort der Auf- oder Untergang. Mondfinsternisse nennen die Uhrzeiten immer, weil sie überall gleich sind.
+- Liste (ab 0.7.0): Anfang und Ende gelten für den sichtbaren Teil. Mitte oder Höhepunkt und die Höhe sind „–“, wenn sie am Ort unter dem Horizont liegen; bis 0.6.0 stand dort der Auf- oder Untergang. Mondfinsternisse nennen die Uhrzeiten immer, weil sie überall gleich sind.
 - Rechnung in `web/js/durchgang.js`: Newton-Schritte von einer Konjunktion zur nächsten, dann der kleinste Abstand am Himmel. Ob ein Ereignis irgendwo auf der Erde zu sehen ist, folgt aus der Parallaxe mit abgeplatteter Erde. `finde.js` war dafür nicht nötig.
 - Halbmesser: Sonne 696.000 km, Mond 1738,15 km, Planeten im Mittel nach IAU 2015. Saturn zählt ohne Ringe. Mondberge gehen nicht ein, deshalb sind Sekunden bei Bedeckungen Näherungen.
 
@@ -134,6 +134,19 @@ Gegenprobe:
 - Bibliothek (`lun_occult_when_glob`, `lun_occult_when_loc`), 2000 bis 2099, alle sieben Planeten: 1502 Bedeckungen, alle gefunden; dazu drei streifende, die sie nicht nennt. In Hannover dieselben 163.
 
 Rechenzeit in Node: Venus 5000 Jahre 0,4 s; alle Bedeckungen von 100 Jahren weltweit 2,5 s und am Ort 1,6 s. Sehr lange Zeiträume dauern bei Bedeckungen also Minuten; eine neue Suche bricht die laufende ab. Geprüft in Chromium, auch schmal und dunkel. Nicht geprüft: Safari, Firefox.
+
+## Druckblätter (für 0.7.0, 25.12.2026)
+
+- Knopf „Drucken“ in der Leiste jeder Seite. Er öffnet eine Vorschau mit A4-Blättern, Auswahl des Berichts und seiner Angaben; „Drucken oder als PDF sichern“ ruft den Druckdialog. Escape schließt. Die Blätter sind immer hell und tragen Adresse, Version, Druckdatum und Seitenzahl.
+- Berichte:
+  - Planetenstand: „Planetenstand“ (Draufsicht, Tabelle und Himmelsband der angehakten Himmelskörper) und „Längen im Monat“ (täglich, von Erde oder Sonne aus, r = rückläufig)
+  - Konstellationen und Datum finden: Auswahl oder Bedingungen, Zeitstrahl, Liste in bis zu 3 oder 2 Spalten, höchstens 1, 2 oder 5 Seiten oder alles
+  - Himmel am Ort: „Tagesblatt“, „Monatstabelle“ (Sonne und Mond oder ein Himmelskörper, 1 oder 2 Monate auf einer Seite, mit Bild von Tag und Nacht) und „Sonne im Jahr“
+  - Finsternisse, Durchgänge, Bedeckungen: Blatt zum Ereignis mit Bild, Tabelle, Angaben und Karte; dazu die Liste
+- Unter jedem Bild der Vorschau erscheinen beim Darüberfahren „Bild als SVG“ und „Bild als PNG“ (dreifache Auflösung).
+- Aufbau: `web/js/druck.js` enthält Vorschau, Blätter und die Aufteilung langer Tabellen; jede Seite liefert ihre Berichte über `richteDruckEin(berichte)`. Die Zeichnungen sind dieselben wie auf dem Bildschirm. Weil sie dann zweimal in der Seite stehen, enthalten Kennungen für Ausschnitte die `id` ihres Bildes. `web/js/monat.js` rechnet die Monats- und Jahrestabellen.
+- Passen die gewünschten Spalten nicht, werden es weniger, und die Leiste sagt es.
+- Geprüft: 22 Berichte als PDF aus Chromium, Seitenzahl wie in der Vorschau, nichts läuft über den Rand; heller und dunkler Modus, schmaler Schirm. Nicht geprüft: Safari, Firefox, Ausdruck auf Papier. Firefox und WebKit lassen sich in der Cloud-Umgebung nicht laden.
 
 ## Offen
 
@@ -230,7 +243,7 @@ Ergebnisse, die eine Suche wiederfinden muss:
 - **Totale Sonnenfinsternis in Hannover** (52,37° N, 9,73° O): 7. Oktober 2135, davor zuletzt 1433
 - **Polnächster Stand:** Thuban um 2800 v. Chr., Polaris um 2100
 
-## Zweiter Umfang (A bis D bestätigt und gebaut am 25.12.2026; E ist Vorschlag)
+## Zweiter Umfang (A bis E bestätigt und gebaut am 25.12.2026)
 
 Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter für alle Seiten. Beide neuen Seiten brauchen einen Ort und eine Ortszeit, deshalb kommt das zuerst.
 
@@ -240,14 +253,9 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 **D. Durchgänge und Bedeckungen:** gebaut, siehe eigener Abschnitt oben
 
-**E. Druckblätter für alle Seiten**
+**E. Druckblätter für alle Seiten:** gebaut, siehe eigener Abschnitt oben
 
-- E1 Druckansicht A4 mit Titel, Bild, Kennzahlen, Ort, Zeitraum, Version und Adresse; ohne Bedienelemente, immer hell. Über „Drucken“ entsteht auch das PDF.
-- E2 Je Seite ein Blatt: Planetenstand mit beiden Bildern, Listen als Tabelle mit Zeitstrahl, Tagesblatt, Jahresübersicht, Finsternisblatt
-- E3 Bilder einzeln als SVG und PNG speichern
-- E4 Test in Chromium, Safari und Firefox, hoch und quer
-
-**Reihenfolge:** 0.4.0 = A und B (gebaut), 0.5.0 = C (gebaut), 0.6.0 = D (gebaut), 0.7.0 = E. Die Bilder in B bis D werden gleich so gezeichnet, dass sie sich drucken lassen.
+**Reihenfolge:** 0.4.0 = A und B (gebaut), 0.5.0 = C (gebaut), 0.6.0 = D (gebaut), 0.7.0 = E (gebaut). Die Bilder in B bis D werden gleich so gezeichnet, dass sie sich drucken lassen.
 
 **Probe am 25.12.2026 mit swe3wasm 3.2.0, Ort 52,37° N, 9,73° O, 55 m:**
 
@@ -275,5 +283,5 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-1. Version 0.6.1 veröffentlichen (`make release VERSION=0.6.1`) und auf die Website bringen, einzeln oder zusammen mit E. Geändert ist nur die Liste auf „Finsternisse“.
-2. E, Druckblätter, sobald bestätigt.
+1. Version 0.7.0 veröffentlichen (`make release VERSION=0.7.0`) und auf die Website bringen. Neue Planetendateien sind nicht nötig.
+2. Blick in Safari und Firefox, auch auf die Druckblätter. Danach ist der zweite Umfang fertig; weiter geht es mit den Ideen für später.

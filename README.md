@@ -1,6 +1,6 @@
 # Astro
 
-Astronomische Berechnungen, die vollständig im Browser laufen. Die Seite „Planetenstand“ zeigt die Planeten in der Ekliptik zu einem beliebigen Datum zwischen 13000 v. Chr. und 16997 n. Chr.: von oben auf das Sonnensystem gesehen und als Band am Himmel. „Konstellationen“ listet enge Begegnungen von Jupiter und Saturn und enge Gruppen der fünf hellen Planeten; jeder Treffer führt auf den Planetenstand dieses Tages. „Datum finden“ sucht mit bis zu vier eigenen Bedingungen, etwa Winkel, Entfernung oder Ort in der Ekliptik. „Himmel am Ort“ zeigt Auf- und Untergänge, Dämmerung und Mondphase für einen Ort auf der Erde. „Finsternisse“ zeigt Sonnen- und Mondfinsternisse mit Ablauf am Ort und Weltkarte, dazu Merkur und Venus vor der Sonne und Planeten hinter dem Mond.
+Astronomische Berechnungen, die vollständig im Browser laufen. Die Seite „Planetenstand“ zeigt die Planeten in der Ekliptik zu einem beliebigen Datum zwischen 13000 v. Chr. und 16997 n. Chr.: von oben auf das Sonnensystem gesehen und als Band am Himmel. „Konstellationen“ listet enge Begegnungen von Jupiter und Saturn und enge Gruppen der fünf hellen Planeten; jeder Treffer führt auf den Planetenstand dieses Tages. „Datum finden“ sucht mit bis zu vier eigenen Bedingungen, etwa Winkel, Entfernung oder Ort in der Ekliptik. „Himmel am Ort“ zeigt Auf- und Untergänge, Dämmerung und Mondphase für einen Ort auf der Erde. „Finsternisse“ zeigt Sonnen- und Mondfinsternisse mit Ablauf am Ort und Weltkarte, dazu Merkur und Venus vor der Sonne und Planeten hinter dem Mond. Jede Seite hat Druckblätter in A4, die sich auch als PDF sichern lassen.
 
 ## Loslegen
 
@@ -35,7 +35,7 @@ Weltkarte, Städte und Zeitzonen in `web/karte/` stammen von Natural Earth und a
 | `web/karte/` | Landumrisse, Städte und Zeitzonen, erzeugt von `werkzeuge/karte.mjs` |
 | `werkzeuge/` | Skripte hinter den `make`-Zielen |
 | `daten/ephe.sha256` | Prüfsummen der Planetendateien |
-| `tests/` | Tests für Rechnung, Kalender, Listen, Suche, Ortszeit, Himmel, Finsternisse, Durchgänge und Zeichnung; `skyfield.json`, `skyfield-finsternisse.json` und `skyfield-durchgaenge.json` enthalten unabhängige Vergleichswerte |
+| `tests/` | Tests für Rechnung, Kalender, Listen, Suche, Ortszeit, Himmel, Finsternisse, Durchgänge, Monatstabellen und Zeichnung; `skyfield.json`, `skyfield-finsternisse.json` und `skyfield-durchgaenge.json` enthalten unabhängige Vergleichswerte |
 | `PROJEKT.md` | Stand, Entscheidungen und Referenzwerte |
 
 ## Lizenz
