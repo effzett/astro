@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 26.12.2026, Version 0.9.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 26.12.2026, Version 0.10.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -65,6 +65,8 @@ Version 0.8.1 (7e15d4f) ebenso geprüft am 26.12.2026, diesmal mit Rechenkern: A
 
 Version 0.9.0 (8290498) ebenso geprüft am 26.12.2026: Alle 57 Dateien stimmen überein, das Horoskop zeigt beide Bücher.
 
+Version 0.10.0 (ed76a94) ebenso geprüft am 26.12.2026: Alle 58 Dateien stimmen überein. Klick auf Himmelskörper, Abspielen und Drucken laufen (gemeldet vom Einbau).
+
 ## Steckbrief auf der ersten Seite (ab 0.10.0, 26.12.2026)
 
 - In der Draufsicht einen Himmelskörper antippen oder anklicken, auf Scheibe oder Name: Er bekommt einen Ring, seine Daten stehen unter dem Bild. Dasselbe geht über ein Auswahlfeld, dort auch für den Mond, der in der Draufsicht fehlt. Ein Tipp auf eine leere Stelle hebt die Auswahl auf.
@@ -73,6 +75,7 @@ Version 0.9.0 (8290498) ebenso geprüft am 26.12.2026: Alle 57 Dateien stimmen �
 - Aufbau: `web/js/steckbrief.js` rechnet, `gemeint()` in `web/js/beschriftung.js` entscheidet, was angetippt wurde: Scheibe vor Name vor nächster Scheibe bis 24 Pixel.
 - Geprüft gegen Skyfield mit DE421 (`tests/skyfield-steckbrief.json`, erzeugt von `werkzeuge/skyfield_steckbrief.py`): Abstände, Winkel, beleuchteter Teil und Sternbilder gleich, Helligkeit auf 0,12 mag. Umlaufzeiten gegen die Bewegung in den Daten geprüft.
 - Bedienung geprüft in Chromium mit Maus und nachgestelltem Finger, auch beim Abspielen, schmal und dunkel. In WebKit nur mit Klicks aus einem Skript. Nicht geprüft: Finger auf einem echten Gerät, Firefox.
+- Ab 0.10.1 halten die Namen Abstand vom Ring; in 0.10.0 berührte er fast immer den eigenen Namen. In sehr engen Gruppen bleibt es in unter 1 % der Fälle bei einer Berührung. Beim Auswählen können deshalb benachbarte Namen etwas verrutschen.
 - Zurückgestellt (26.12.2026): Planeten ziehen und damit die Zeit verstellen, wegen des Risikos für die Stabilität. Die Vorprüfung ergab: Der Winkel legt das Datum bei allen acht Planeten eindeutig fest, unter 0,1 ms je Schritt. WebKit erlaubt aber nur rund 100 Änderungen der Adresse kurz hintereinander, danach kommt ein Fehler; die Adresse dürfte also erst beim Loslassen wechseln. Auf dem Handy ist 1 Pixel bei Merkur 1,2 Tage, bei Neptun 69 Tage, und meist liegen dort zwei Planeten näher als 22 Pixel beieinander.
 
 ## Navigation (angenommen 25.12.2026)
@@ -345,4 +348,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-0.10.0 mit dem Steckbrief veröffentlichen, einbauen und auf dem Handy antippen. Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
+0.10.1 mit dem freien Ring veröffentlichen und einbauen, den Steckbrief auf dem Handy antippen. Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.

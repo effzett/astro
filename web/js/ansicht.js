@@ -5,6 +5,7 @@ import { platziere, verteile } from "./beschriftung.js";
 const GRAD = Math.PI / 180;
 const n = (x) => x.toFixed(1);
 const RADIEN = { sonne: 8, mond: 5, merkur: 4, venus: 5.5, erde: 5.5, mars: 4.5, jupiter: 8.5, saturn: 7.5, uranus: 6.5, neptun: 6.5 };
+const RING = 5; // Abstand zwischen Scheibe und Ring um den gewählten Körper
 const MARKEN = { 0: "0° Frühlingspunkt", 90: "90°", 180: "180° Herbstpunkt", 270: "270°" };
 
 const messen = document.createElement("canvas").getContext("2d");
@@ -70,12 +71,13 @@ export function zeichneDraufsicht(svg, staende, massstab, gewaehlt = null) {
     }
   }
   const masse = punkte.map((p) => ({ x: p.x, y: p.y, r: p.rand ? 3 : RADIEN[p.k.id], breite: textbreite(p.k.name, svg) }));
-  const namen = platziere(masse, 15, m);
+  // Die Namen halten auch vom Ring um den gewählten Körper Abstand.
+  const markiert = punkte.findIndex((p) => p.k.id === gewaehlt);
+  const namen = platziere(masse.map((p, i) => (i === markiert ? { ...p, r: p.r + RING + 1 } : p)), 15, m);
   for (const p of punkte)
     bild += p.rand ? `<circle class="richtung ${p.k.id}" cx="${n(p.x)}" cy="${n(p.y)}" r="3"/>` : scheibe(p.k, p.x, p.y);
   punkte.forEach((p, i) => { bild += `<text class="name" x="${n(namen[i].x)}" y="${n(namen[i].y)}">${p.k.name}</text>`; });
-  const markiert = punkte.findIndex((p) => p.k.id === gewaehlt);
-  if (markiert >= 0) bild += `<circle class="gewaehlt" cx="${n(masse[markiert].x)}" cy="${n(masse[markiert].y)}" r="${masse[markiert].r + 5}"/>`;
+  if (markiert >= 0) bild += `<circle class="gewaehlt" cx="${n(masse[markiert].x)}" cy="${n(masse[markiert].y)}" r="${masse[markiert].r + RING}"/>`;
   svg.innerHTML = bild;
   return masse.map(({ x, y, r, breite }, i) => ({ id: punkte[i].k.id, x, y, r, name: { ...namen[i], b: breite, h: 15 } }));
 }

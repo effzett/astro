@@ -59,3 +59,21 @@ test("Antippen: Scheibe vor Name vor nächster Scheibe", () => {
   assert.deepEqual([[0, 3], [30, 2], [20, 0], [48, 5], [62, 28], [-20, 0], [-40, 0]].map(([x, y]) => gemeint(ziele, x, y)), ["a", "b", "a", "a", "b", "a", null]);
   assert.equal(gemeint([], 0, 0), null);
 });
+test("Ring um den gewählten Himmelskörper berührt keinen Namen", async () => {
+  // ansicht.js misst Namen über die Zeichenfläche des Browsers; hier genügen 7,5 Bildpunkte je Buchstabe.
+  globalThis.document = { createElement: () => ({ getContext: () => ({ measureText: (t) => ({ width: t.length * 7.5 }) }) }) };
+  globalThis.getComputedStyle = () => ({ font: "" });
+  const { zeichneDraufsicht } = await import("../web/js/ansicht.js");
+  const eph = await ephemeride();
+  for (const jd of [2461400.5, 2462464.5]) for (const clientWidth of [362, 640]) { // 26.12.2026 und 24.11.2029
+    const staende = KOERPER.filter((k) => k.id !== "mond").map((k) => ({ k, helio: k.bahn && eph.heliozentrisch(jd, k.nr), bahn: k.bahn && eph.bahnstand(jd, k) }));
+    for (const { k } of staende) {
+      const stellen = zeichneDraufsicht({ clientWidth, setAttribute() {} }, staende, "gestaucht", k.id);
+      const mitte = stellen.find((s) => s.id === k.id);
+      for (const { id, name } of stellen) {
+        const d = Math.hypot(Math.max(name.x - mitte.x, 0, mitte.x - name.x - name.b), Math.max(Math.abs(name.y - mitte.y) - 5.5, 0));
+        assert.ok(d > mitte.r + 6.25, `${k.name}: Ring berührt „${id}“ bei ${clientWidth} Bildpunkten`);
+      }
+    }
+  }
+});
