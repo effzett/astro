@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Horoskop, nur zum Spaß</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="js/horoskop-seite.js"></script>
+</head>
+<body>
+<nav aria-label="Seiten">
+  <a href="./" id="zurkarte">Planetenstand</a>
+  <a href="konstellationen.html">Konstellationen</a>
+  <a href="datum-finden.html">Datum finden</a>
+  <a href="himmel.html" id="zumhimmel">Himmel am Ort</a>
+  <a href="finsternisse.html" id="zufinsternis">Finsternisse</a>
+  <a href="horoskop.html" aria-current="page">Horoskop</a>
+</nav>
+<main class="himmelsseite">
+  <header>
+    <div class="titel"><h1 id="ueberschrift">Horoskop, nur zum Spaß</h1><p id="version" class="version"></p></div>
+    <p id="titel" class="datum">Rechenkern wird geladen</p>
+    <p id="angaben" class="leise"></p>
+  </header>
+
+  <fieldset id="bedienung" class="wahl" disabled>
+    <legend class="nur-vorlesen">Geburtstag und Geburtsort</legend>
+    <div>
+      <form id="geburt">
+        <label>Tag <input id="tag" type="number" min="1" max="31" required></label>
+        <label>Monat <select id="monat"></select></label>
+        <label>Jahr <input id="jahr" type="number" min="1" max="3000" required></label>
+        <label>Zählung <select id="aera"><option value="n">n. Chr.</option><option value="v">v. Chr.</option></select></label>
+        <label>Uhrzeit am Ort <input id="um" type="time" required></label>
+        <label class="haken"><input id="ohnezeit" type="checkbox">Uhrzeit unbekannt</label>
+        <label>Häuser <select id="haus"></select></label>
+        <label>Name, wenn er aufs Blatt soll <input id="name" type="text" maxlength="60" autocomplete="off"></label>
+        <button type="submit">Berechnen</button>
+        <button type="button" id="jetzt">Jetzt</button>
+      </form>
+    </div>
+    <div id="ortsfelder"></div>
+  </fieldset>
+  <p id="meldung" class="meldung" role="alert"></p>
+
+  <div id="ergebnis" hidden>
+    <div class="radspalten">
+      <figure>
+        <svg id="rad" class="horoskoprad" role="img" aria-label="Horoskopkreis; die Stände stehen in der Tabelle"></svg>
+        <figcaption id="radtext"></figcaption>
+      </figure>
+      <div class="tabelle">
+        <table>
+          <caption>Stände im Tierkreis und das Sternbild, in dem es am Himmel wirklich steht</caption>
+          <thead><tr><td></td><th scope="col">Zeichen</th><th scope="col">Haus</th><th scope="col">Sternbild</th></tr></thead>
+          <tbody id="staende"></tbody>
+        </table>
+      </div>
+    </div>
+    <h2>Was die Sterne dazu sagen würden, wenn sie könnten</h2>
+    <div id="deutung" class="deutung"></div>
+    <h2>Wer mit wem</h2>
+    <div class="tabelle"><table><thead><tr><td></td><th scope="col">Aspekt</th><th scope="col">Abweichung</th></tr></thead><tbody id="aspekte"></tbody></table></div>
+    <h2>Und der wirkliche Himmel?</h2>
+    <p id="himmelstext"></p>
+  </div>
+
+  <footer>
+    <p id="hinweis"></p>
+    <p>Die Rechnung ist Astronomie und stimmt auf Bruchteile einer Bogenminute. Die Deutung ist frei erfunden: Ein Einfluss von Planeten auf Charakter oder Schicksal ist nicht belegt. Entscheidungen bitte wie üblich mit Kopf oder Münze treffen.</p>
+    <p>Geburtstag, Uhrzeit und Ort stehen in der Adresse dieser Seite hinter dem #. Dieser Teil bleibt im Browser und wird nicht an den Server geschickt; wer den Link weitergibt, gibt die Angaben mit. Der Name steht nicht darin und verschwindet beim Schließen.</p>
+    <p>Gerechnet wird in diesem Browser mit der Swiss Ephemeris, ohne Gewähr. Karte und Städte stammen von Natural Earth, die Zeitzonen aus der Datenbank der IANA.</p>
+    <p><a href="https://github.com/effzett/astro">Quelltext auf GitHub</a>, freie Software unter der <a href="LICENSE">AGPL 3.0</a>, <a href="swe3wasm/LICENSE">Lizenz der Swiss Ephemeris</a>.</p>
+  </footer>
+</main>
+<noscript>Diese Seite rechnet im Browser und braucht dafür JavaScript.</noscript>
+</body>
+</html>

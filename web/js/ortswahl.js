@@ -40,9 +40,14 @@ export function ortAusKlick(svg, e) {
 }
 
 // aendere(teil) bekommt die geänderten Angaben, melde(text) Fehlermeldungen. hole() liefert den aktuellen Stand.
-export async function erstelleOrtswahl(behaelter, { hole, aendere, melde }) {
+// luft: false blendet Höhe, Luftdruck und Temperatur aus.
+export async function erstelleOrtswahl(behaelter, { hole, aendere, melde, luft = true }) {
   const { orte, zoneBei } = await ladeOrte();
   behaelter.innerHTML = FELDER;
+  if (!luft) {
+    for (const n of Object.keys(LUFT)) $(n).closest("label").hidden = true;
+    $("umgebung").previousElementSibling.textContent = "Zeitzone";
+  }
   $("orte").replaceChildren(...orte.map((o) => new Option(o.titel, o.titel)));
   const zonen = Intl.supportedValuesOf?.("timeZone") ?? [];
   $("zeit").replaceChildren(new Option("", ""), new Option("Mittlere Ortszeit", "ort"), new Option("Weltzeit (UT)", "UT"), ...zonen.map((z) => new Option(z, z)));

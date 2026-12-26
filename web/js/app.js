@@ -71,7 +71,7 @@ async function zeige(neu) {
   zeigeAngaben();
   $("bedienung").disabled = false;
   $("zumhimmel").href = "himmel.html" + schreibeAdresse({ jahr, monat, tag }, []) + ort;
-  if (ort) $("zufinsternis").href = "finsternisse.html#" + ort.slice(1);
+  if (ort) for (const [id, seite] of [["zufinsternis", "finsternisse"], ["zumhoroskop", "horoskop"]]) $(id).href = `${seite}.html#${ort.slice(1)}`;
   $("tag").value = tag;
   $("monat").value = monat;
   $("jahr").value = h.jahr;

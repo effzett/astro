@@ -36,6 +36,7 @@ function schreibe() {
   history.replaceState(null, "", schreibeAdresse(datum, []) + angaben + auswahl);
   $("zurkarte").href = "./" + schreibeAdresse(datum, []) + angaben;
   $("zufinsternis").href = "finsternisse.html#" + angaben.slice(1);
+  $("zumhoroskop").href = "horoskop.html" + schreibeAdresse(datum, []) + angaben;
 }
 
 function lies(hash) {

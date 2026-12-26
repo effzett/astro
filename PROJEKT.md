@@ -61,7 +61,7 @@ Version 0.7.0 (853d12b) ebenso geprüft am 25.12.2026: Alle 36 Dateien stimmen �
 
 ## Navigation (angenommen 25.12.2026)
 
-- Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“, „Himmel am Ort“, „Finsternisse“.
+- Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“, „Himmel am Ort“, „Finsternisse“, „Horoskop“.
 - Treffer einer Suche verlinken auf den Planetenstand mit passendem Datum und passender Auswahl.
 - Die Leiste steht auf allen Seiten.
 
@@ -149,6 +149,19 @@ Rechenzeit in Node: Venus 5000 Jahre 0,4 s; alle Bedeckungen von 100 Jahren welt
 - Aufbau: `web/js/druck.js` enthält Vorschau, Blätter und die Aufteilung langer Tabellen; jede Seite liefert ihre Berichte über `richteDruckEin(berichte)`. Die Zeichnungen sind dieselben wie auf dem Bildschirm. Weil sie dann zweimal in der Seite stehen, enthalten Kennungen für Ausschnitte die `id` ihres Bildes. `web/js/monat.js` rechnet die Monats- und Jahrestabellen.
 - Passen die gewünschten Spalten nicht, werden es weniger, und die Leiste sagt es.
 - Geprüft: 22 Berichte als PDF aus Chromium, Seitenzahl wie in der Vorschau, nichts läuft über den Rand; heller und dunkler Modus, schmaler Schirm. Nicht geprüft: Safari, Firefox, Ausdruck auf Papier. Firefox und WebKit lassen sich in der Cloud-Umgebung nicht laden.
+
+## Stand der sechsten Seite „Horoskop“ (ab 0.8.0, 26.12.2026)
+
+Eine Seite zum Spaß, und das steht auch darauf: Die Stände sind gerechnet, die Deutung ist frei erfunden.
+
+- Eingabe: Geburtstag, Uhrzeit am Ort oder „Uhrzeit unbekannt“, Ort, Häusersystem (Placidus, Koch, Regiomontanus, Porphyrius, gleiche Häuser, ganze Zeichen), auf Wunsch ein Name für das Blatt. Ohne Angaben erscheint das Horoskop des Augenblicks. Zeitraum 2000 v. Chr. bis 3000 n. Chr.
+- Adresse: `horoskop.html#datum=1879-3-14&um=11:30&ort=48.4,9.99&haus=K`. Ohne `um` gilt die Uhrzeit als unbekannt: gerechnet wird für 12 Uhr, ohne Aszendent und Häuser. Der Name steht nicht in der Adresse und wird nirgends gespeichert.
+- Anzeige: Kreis mit Aszendent links, Tabelle der Stände, eigene Texte, Aspekte, dazu das Sternbild nach den Grenzen der IAU. Dort steht die Sonne auch einmal im Schlangenträger.
+- Jenseits der Polarkreise gibt es Placidus und Koch nicht immer; dann rechnet die Seite mit ganzen Zeichen und sagt es.
+- Druckblätter: „Horoskop mit Deutung“ (zwei Seiten) und „Nur der Kreis, groß“.
+- Aufbau: `web/js/horoskop.js` rechnet, `horoskopbild.js` zeichnet (Zeichen als eigene Linien, damit sie auf jedem Gerät gleich aussehen), `horoskoptexte.js` deutet, `sternbilder.js` mit `sternbilddaten.js` findet das Sternbild.
+- Geprüft gegen Skyfield mit DE421 in acht Fällen (`tests/skyfield-horoskop.json`, erzeugt von `werkzeuge/skyfield_horoskop.py`): Aszendent und Himmelsmitte auf 0,003°, Längen auf 0,002°, alle Sternbilder gleich. Beispiel Einstein, 14.3.1879, 11:30 Ortszeit in Ulm: Sonne Fische, Mond Schütze, Aszendent 11° 38′ Krebs.
+- Geprüft in Chromium, auch schmal und dunkel und als PDF. Nicht geprüft: Safari, Firefox.
 
 ## Offen
 

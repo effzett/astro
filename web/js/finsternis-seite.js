@@ -95,6 +95,7 @@ function schreibe() {
   const datum = tag ? `#datum=${tag.jahr}-${tag.monat}-${tag.tag}${angaben}` : "#" + angaben.slice(1);
   $("zurkarte").href = "./" + datum;
   $("zumhimmel").href = "himmel.html" + datum;
+  $("zumhoroskop").href = "horoskop.html" + datum;
 }
 
 // Felder, die von der Art abhängen

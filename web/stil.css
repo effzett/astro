@@ -233,3 +233,19 @@ figure:hover > .nur-schirm button, .nur-schirm button:focus-visible { opacity: 1
   .blaetter { padding: 0; overflow: visible; }
   .blatt { margin: 0; box-shadow: none; break-after: page; break-inside: avoid; } .blatt:last-child { break-after: auto; }
 }
+
+/* Horoskop */
+.symbol { display: inline-block; width: 1.15em; margin-right: 7px; vertical-align: -.2em; }
+.glyphe { fill: none; stroke: var(--tinte); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.element0 { fill: #d9785a; } .element1 { fill: #a9b46a; } .element2 { fill: #e6c768; } .element3 { fill: #7fb0c9; }
+[class^="element"] { stroke: var(--papier); stroke-width: 1.5; } .glyphe.tierkreis { stroke: #12324a; stroke-width: 1.9; }
+.radfeld { fill: var(--feld); stroke: var(--linie); } .radmitte { fill: var(--papier); stroke: var(--linie); } .achse { fill: none; stroke: var(--tinte); stroke-width: 1.8; }
+.aspekt { fill: none; stroke-width: 1.4; } .trigon, .sextil { stroke: #2f7fb8; } .sextil { stroke-dasharray: 5 4; } .quadrat, .opposition { stroke: #c4472d; } .aspektpunkt { fill: var(--leise); }
+.horoskoprad { aspect-ratio: 1; }
+.radspalten { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 40px; margin-top: 24px; align-items: start; }
+.radspalten td:nth-child(2) { white-space: nowrap; }
+.deutung { columns: 2; column-gap: 40px; margin-top: 12px; } .deutung > div { break-inside: avoid; margin-bottom: 14px; } .deutung h3 { margin: 0 0 2px; font-size: 16px; } .deutung p { margin: 0; }
+.himmelsseite h2 { margin: 32px 0 4px; font-size: 20px; }
+#name { width: 200px; } #um { width: 116px; } .haken { display: flex; align-items: center; gap: 6px; height: 40px; font-size: 14px; } .haken input { width: 16px; height: 16px; margin: 0; }
+@media (max-width: 860px) { .radspalten { grid-template-columns: minmax(0, 1fr); } .deutung { columns: 1; } }
+.blatt .deutung { columns: 2; column-gap: 26px; margin-top: 0; font-size: 12.5px; } .blatt .deutung > div { margin-bottom: 9px; } .blatt .deutung h3 { font-size: 13px; } .blatt h2 { margin-top: 0; }
