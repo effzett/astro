@@ -57,7 +57,7 @@ const ueberschrift = () => `Sonne ${ZEICHEN[h.planeten[0].zeichen]}, Mond ${ZEIC
 const mitZeichen = (id, name) => [symbol(PLANETENZEICHEN[id]), name];
 function standzeilen() {
   const ort = (laenge) => [symbol(TIERKREIS[zeichenVon(laenge)]), `${gradImZeichen(laenge)} ${ZEICHEN[zeichenVon(laenge)]}`];
-  const zeilen = h.planeten.map((p) => [mitZeichen(p.id, p.name + (p.rueck && p.id !== "knoten" ? " (rückläufig)" : "")), ort(p.laenge), p.haus ? String(p.haus) : "–", p.sternbild ?? "–"]);
+  const zeilen = h.planeten.map((p) => [mitZeichen(p.id, p.name + (p.rueck && p.id !== "knoten" ? " (rückläufig)" : "")), ort(p.laenge), p.haus ? String(p.haus) : "–", p.sternbild?.replace("trä", "\u00adträ") ?? "–"]);
   if (h.ac !== null) zeilen.push(["Aszendent (AC)", ort(h.ac), "1", "–"], ["Himmelsmitte (MC)", ort(h.mc), "–", "–"]);
   return zeilen;
 }

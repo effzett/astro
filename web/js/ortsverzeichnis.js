@@ -66,11 +66,13 @@ export function erstelleVerzeichnis({ orte, zoneBei }, hole = () => ladeGepackt(
     return treffer.length || ohneUmschrift(t) === t ? treffer : suche(ohneUmschrift(t), hoechstens);
   }
 
-  // { stadt, km }: nächster bekannter Ort
+  // { stadt, km }: nächster bekannter Ort. Wer nicht genau einen Ort trifft, aber keine 3 km neben einer Stadt der Auswahl liegt,
+  // ist in dieser Stadt und nicht in einem ihrer Stadtteile. In einer anderen Zeitzone gilt das nicht (Grenzstädte).
   function naechste({ breite, laenge }) {
     if (zuletzt && zuletzt.breite === breite && zuletzt.laenge === laenge && zuletzt.alle === alle) return zuletzt.ergebnis;
     let stadt = auswahl[0], km = Infinity;
     for (const o of auswahl) { const d = kilometer(o, { breite, laenge }); if (d < km) { km = d; stadt = o; } }
+    const grosse = { stadt, km };
     if (alle) {
       // Sehne statt Bogen genügt zum Vergleichen.
       const c = Math.cos(breite * GRAD);
@@ -83,6 +85,7 @@ export function erstelleVerzeichnis({ orte, zoneBei }, hole = () => ladeGepackt(
       }
       if (bester >= 0) { stadt = ort(bester); km = 12742 * Math.asin(Math.sqrt(s)); }
     }
+    if (km >= 0.2 && grosse.km < 3 && grosse.stadt.zone === stadt.zone) ({ stadt, km } = grosse);
     zuletzt = { breite, laenge, alle, ergebnis: { stadt, km } };
     return zuletzt.ergebnis;
   }

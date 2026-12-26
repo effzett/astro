@@ -24,7 +24,7 @@ Karte, Städte und Zeitzonen in `web/karte/` stammen von Natural Earth und aus d
 2. ZIP und `SHA256SUMS` aus dem Release laden und die Prüfsumme vergleichen.
 3. Den Inhalt des Ordners `astro/` aus dem ZIP nach `/astro/` auf den Webserver legen, auch die versteckte Datei `.htaccess`. Der Ordner `/astro/ephe/` bleibt dabei erhalten.
 4. Einmalig die 49 Dateien aus `daten/ephe/` nach `/astro/ephe/` legen. Sie gehören nicht zum ZIP. Ohne sie funktionieren nur die Jahre 1200 bis 2400.
-5. Prüfen: `.mjs` kommt als `text/javascript`, `.wasm` als `application/wasm`; oben rechts steht die neue Version; `/astro/#datum=-1952-2-27` zeigt den 27. Februar 1953 v. Chr.
+5. Prüfen: `horoskop.html` kommt mit `Cache-Control: no-cache` (aus der `.htaccess`); `.mjs` kommt als `text/javascript`, `.wasm` als `application/wasm`; oben rechts steht die neue Version; `/astro/#datum=-1952-2-27` zeigt den 27. Februar 1953 v. Chr.
 
 ## Aufbau
 

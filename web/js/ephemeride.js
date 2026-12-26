@@ -18,6 +18,8 @@ export const JD_MIN = -3026603.5;
 export const JD_MAX = 7929131.5;
 
 export async function erstelleEphemeride(initSwe3, quelle) {
+  if (typeof WebAssembly === "undefined")
+    throw new Error("Dieser Browser hat WebAssembly abgeschaltet, damit rechnet die Seite. Auf dem iPhone kann der Blockierungsmodus der Grund sein; für einzelne Websites lässt er sich ausschalten.");
   const swe = await initSwe3();
   const geladen = new Set();
 

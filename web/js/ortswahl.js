@@ -138,7 +138,7 @@ export async function erstelleOrtswahl(behaelter, { hole, aendere, melde, luft =
   });
   bei("umgebung", () => aendere({ zeit: $("zeit").value || null, hoehe: zahl("hoehe"), druck: zahl("druck"), temp: zahl("temp") }));
   $("kartenwahl").addEventListener("toggle", () => { if ($("kartenwahl").open) zeigeKarte(); });
-  for (const [id, tun] of [["naeher", () => karte?.zoome(2)], ["weiter", () => karte?.zoome(0.5)], ["zumort", () => karte?.zeigeOrt()], ["zurwelt", () => karte?.zeigeWelt()]]) $(id).addEventListener("click", tun);
+  for (const [id, tun] of [["naeher", () => karte?.stufe(2)], ["weiter", () => karte?.stufe(0.5)], ["zumort", () => karte?.zeigeOrt()], ["zurwelt", () => karte?.zeigeWelt()]]) $(id).addEventListener("click", tun);
 
   return {
     angaben,

@@ -55,6 +55,13 @@ test("ganze Liste: nächster Ort und Zeitzone wie beim Durchrechnen aller Abstä
   assert.ok(roh.zonen.every(gueltigeZone));
 });
 
+test("Neben einer Stadt der Auswahl zählt die Stadt, nicht ihr Stadtteil", () => {
+  assert.equal(gross.naechste({ breite: 52.37, laenge: 9.72 }).stadt.titel, "Hannover, Deutschland"); // Vorgabe bis 0.7.0
+  const teil = gross.suche("Calenberger Neustadt")[0]; // ausdrücklich gewählt bleibt gewählt
+  assert.equal(gross.naechste(teil).stadt.name, "Calenberger Neustadt");
+  assert.equal(gross.naechste({ breite: 47.64, laenge: 9.17 }).stadt.zone, "Europe/Zurich"); // Kreuzlingen neben Konstanz
+});
+
 test("Ausschnitt für die Karte, auch über die Datumsgrenze", () => {
   const namen = gross.imAusschnitt(52.2, 52.6, 9.5, 10.2, 40).map((o) => o.name);
   assert.equal(namen[0], "Hannover");

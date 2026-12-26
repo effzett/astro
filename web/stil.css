@@ -250,10 +250,13 @@ figure:hover > .nur-schirm button, .nur-schirm button:focus-visible { opacity: 1
 .radfeld { fill: var(--feld); stroke: var(--linie); } .radmitte { fill: var(--papier); stroke: var(--linie); } .achse { fill: none; stroke: var(--tinte); stroke-width: 1.8; }
 .aspekt { fill: none; stroke-width: 1.4; } .trigon, .sextil { stroke: #2f7fb8; } .sextil { stroke-dasharray: 5 4; } .quadrat, .opposition { stroke: #c4472d; } .aspektpunkt { fill: var(--leise); }
 .horoskoprad { aspect-ratio: 1; }
-.radspalten { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 40px; margin-top: 24px; align-items: start; }
+.radspalten { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(max-content, 1fr); gap: 20px 40px; margin-top: 24px; align-items: start; }
 .radspalten td:nth-child(2) { white-space: nowrap; }
 .deutung { columns: 2; column-gap: 40px; margin-top: 12px; } .deutung > div { break-inside: avoid; margin-bottom: 14px; } .deutung h3 { margin: 0 0 2px; font-size: 16px; } .deutung p { margin: 0; }
 .himmelsseite h2 { margin: 32px 0 4px; font-size: 20px; }
 #name { width: 200px; } #um { width: 116px; } .haken { display: flex; align-items: center; gap: 6px; height: 40px; font-size: 14px; } .haken input { width: 16px; height: 16px; margin: 0; }
-@media (max-width: 860px) { .radspalten { grid-template-columns: minmax(0, 1fr); } .deutung { columns: 1; } }
+@media (max-width: 1080px) { .radspalten { grid-template-columns: minmax(0, 1fr); } .radspalten figure { width: 100%; max-width: 640px; margin-inline: auto; } }
+@media (max-width: 860px) { .deutung { columns: 1; } }
+@media (max-width: 480px) { .radspalten table { font-size: 13px; } .radspalten th, .radspalten td { padding-left: 6px; } .radspalten td .symbol { display: none; } }
+@media (max-width: 374px) { .radspalten table { font-size: 12px; } }
 .blatt .deutung { columns: 2; column-gap: 26px; margin-top: 0; font-size: 12.5px; } .blatt .deutung > div { margin-bottom: 9px; } .blatt .deutung h3 { font-size: 13px; } .blatt h2 { margin-top: 0; }

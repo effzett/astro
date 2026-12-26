@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 26.12.2026, Version 0.7.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Für 0.8.0 fertig und noch nicht veröffentlicht: Seite „Horoskop“, großes Ortsverzeichnis und zoombare Karte. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 26.12.2026, Version 0.8.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Für 0.8.1 fertig und noch nicht veröffentlicht: Berichtigungen, siehe „Fehler nach Updates“. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -58,6 +58,8 @@ Version 0.5.0 (9d75934) ebenso geprüft am 25.12.2026: Alle 33 Dateien stimmen �
 Version 0.6.0 (0384789) ebenso geprüft am 25.12.2026: Alle 34 Dateien stimmen überein. Venusdurchgang 2012, Jupiterbedeckung 2034, die Venusdurchgänge um 550 v. Chr. und die Sonnenfinsternis vom 12.8.2026 laufen. Nach einem Update den offenen Tab neu laden: Ein anderer Teil hinter dem `#` allein lädt die neue Version nicht.
 
 Version 0.7.0 (853d12b) ebenso geprüft am 25.12.2026: Alle 36 Dateien stimmen überein. Auf allen fünf Seiten öffnet „Drucken“ die Vorschau, je ein Bericht passt auf eine Seite, auch mit fernem Datum. Der Druckdialog selbst ist dabei nicht geprüft.
+
+Version 0.8.0 (47e6300) ebenso geprüft am 26.12.2026: Alle 47 Dateien stimmen überein. Ab 0.8.1 für diesen Vergleich die Dateien aus dem ZIP nehmen, nicht die aus `web/`, weil das Paket die Version einträgt.
 
 ## Navigation (angenommen 25.12.2026)
 
@@ -177,6 +179,16 @@ Anlass: Die Ortswahl war zu grob. Die Koordinaten von Natural Earth weichen bei 
 - Aufbau: `web/js/ortsverzeichnis.js` sucht und findet den nächsten Ort, `web/js/zoomkarte.js` zeichnet, `web/js/ortswahl.js` verbindet beides mit den Feldern. Seiten rufen vor dem Rechnen `ortswahl.bereit(stand)` auf.
 - Verworfen: Kacheln von OpenStreetMap-Servern (fremder Server) und selbst gelagerte Straßenkarten (PMTiles). Brauchbare Zoomstufen wären weltweit viele Gigabyte groß, und für die Rechnung bringt eine Straße nichts.
 - Geprüft in Chromium: Suche mit Tastatur und Maus, Karte an der Datumsgrenze, schmal, dunkel, ohne die großen Dateien. Nicht geprüft: Safari, Firefox, zwei Finger auf einem echten Gerät.
+
+## Fehler nach Updates (behoben ab 0.8.1, 26.12.2026)
+
+Gemeldet: Auf einem iPhone mit Safari (iOS 27.2.1) lief 0.8.0 nicht. Die Ursache auf diesem Gerät ist noch nicht bestätigt.
+
+- Nachgestellt in WebKitGTK 2.52.6: Das Webhosting schickt keine Regeln fürs Zwischenspeichern. WebKit mischte deshalb nach dem Wechsel von 0.7.0 auf 0.8.0 alte und neue Skripte, und „Horoskop“ startete nicht. Mit leerem Zwischenspeicher laufen dort alle sechs Seiten.
+- Abhilfe: Im Paket hängt an jedem eigenen Skript, Stil und Datensatz die Version (`js/orte.js?v=0.8.1`, erzeugt von `werkzeuge/versioniere.mjs`). Die `.htaccess` verlangt mit `Cache-Control: no-cache`, dass der Browser jedes Mal nachfragt; ohne `mod_headers` auf dem Server fällt das weg. Eine schon gespeicherte alte HTML-Seite kann einmalig noch erscheinen, dann mit ihren alten Skripten.
+- `web/js/start.js` läuft vor den Modulen und schreibt den Grund auf die Seite, wenn schon deren Laden scheitert. Vorher stand dort nur „Rechenkern wird geladen“. Fehlt WebAssembly, sagt die Seite das auch.
+- Dazu berichtigt: „+“ und „−“ gehen auf den gewählten Ort zu, bis man die Karte selbst verschiebt. Wer keinen Ort genau trifft, aber keine 3 km neben einer der 1614 Städte liegt, bekommt deren Namen statt den eines Stadtteils (52,37, 9,72 ist wieder Hannover). Die Horoskoptabelle wird nicht mehr abgeschnitten; unter 1080 Pixel steht sie unter dem Kreis.
+- WebKit lässt sich in der Cloud-Umgebung doch testen: Ubuntu-Paket `webkit2gtk-driver` mit `Xvfb`. Das ist dieselbe Engine wie in Safari, aber nicht Safari auf dem iPhone; Speichergrenzen und Fingerbedienung zeigt es nicht.
 
 ## Offen
 
@@ -313,4 +325,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-`make release VERSION=0.8.0`, danach Einbau auf der Website: Neu sind `horoskop.html`, mehrere Dateien in `js/` und zwei `.bin`-Dateien in `karte/`. Danach Blick in Safari und Firefox, auch auf Karte, Druckblätter und Ausdruck. Dann weiter mit den Ideen für später.
+`make release VERSION=0.8.1`, danach Einbau samt `.htaccess` und Prüfung, ob `Cache-Control: no-cache` ankommt. Dann noch einmal auf dem iPhone öffnen; geht es nicht, hilft der Wortlaut der Meldung. Firefox und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.

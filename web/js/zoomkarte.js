@@ -23,7 +23,7 @@ export const stellen = (k) => klemme(Math.ceil(Math.log10(k)), 1, 3);
 // waehle(ort) bei Klick oder Tippen, hole() liefert den gewählten Ort
 export function erstelleZoomkarte(canvas, { land, verzeichnis, hole, waehle, melde }) {
   const stift = canvas.getContext("2d"), dunkel = matchMedia("(prefers-color-scheme: dark)");
-  let mitte = { x: 0, y: 0 }, k = 0, b = 0, h = 0, geplant = false, fein = null, laedt = false, punkte = [];
+  let mitte = { x: 0, y: 0 }, k = 0, b = 0, h = 0, geplant = false, fein = null, laedt = false, punkte = [], verschoben = false;
   const grob = { land: deuteGrob(land) };
   const kleinster = () => Math.max(b / 360, h / 180);
   // Plattkarte, die beim Vergrößern auf die Breite der Mitte entzerrt wird
@@ -43,6 +43,11 @@ export function erstelleZoomkarte(canvas, { land, verzeichnis, hole, waehle, mel
     let { y } = mitte;
     y = vorher.y + (py - h / 2) / kk;
     setze(vorher.x - (px - b / 2) / (kk * stauchung(y, kk)), y, kk);
+  }
+  // Knöpfe und Tasten gehen auf den gewählten Ort zu, bis jemand die Karte selbst verschiebt.
+  function stufe(faktor) {
+    const o = hole();
+    if (verschoben) zoome(faktor); else setze(o.laenge, o.breite, k * faktor);
   }
   async function ladeFein() {
     if (laedt) return;
@@ -155,6 +160,7 @@ export function erstelleZoomkarte(canvas, { land, verzeichnis, hole, waehle, mel
     const alt = zeiger.get(e.pointerId), neu = stelle(e);
     if (!alt) return;
     if (zeiger.size === 2) {
+      verschoben = true;
       const vor = spanne();
       zeiger.set(e.pointerId, { ...alt, ...neu });
       const nach = spanne();
@@ -163,7 +169,7 @@ export function erstelleZoomkarte(canvas, { land, verzeichnis, hole, waehle, mel
       return;
     }
     if (!bewegt && Math.hypot(neu.x - alt.start.x, neu.y - alt.start.y) < 5) return;
-    bewegt = true;
+    bewegt = verschoben = true;
     setze(mitte.x - (neu.x - alt.x) / (k * stauchung()), mitte.y + (neu.y - alt.y) / k, k);
     zeiger.set(e.pointerId, { ...alt, ...neu });
   });
@@ -171,6 +177,7 @@ export function erstelleZoomkarte(canvas, { land, verzeichnis, hole, waehle, mel
     const war = zeiger.delete(e.pointerId);
     if (!war || bewegt || zeiger.size) return;
     const { x, y } = stelle(e), nah = punkte.map((p) => ({ p, d: Math.hypot(p.px - x, p.py - y) })).filter(({ d }) => d < 10).sort((a, c) => a.d - c.d)[0];
+    verschoben = false;
     if (nah) return waehle({ breite: nah.p.breite, laenge: nah.p.laenge });
     const g = zuGrad(x, y), n = stellen(k);
     waehle({ breite: klemme(+g.y.toFixed(n), -90, 90), laenge: +rund360(g.x).toFixed(n) });
@@ -178,12 +185,13 @@ export function erstelleZoomkarte(canvas, { land, verzeichnis, hole, waehle, mel
   canvas.addEventListener("pointercancel", (e) => zeiger.delete(e.pointerId));
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
+    verschoben = true;
     const { x, y } = stelle(e);
     zoome(Math.exp(-klemme(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * (e.ctrlKey ? 0.01 : 0.0025)), x, y);
   }, { passive: false });
   canvas.addEventListener("keydown", (e) => {
-    const s = 60 / k, tun = { ArrowLeft: () => setze(mitte.x - s, mitte.y, k), ArrowRight: () => setze(mitte.x + s, mitte.y, k), ArrowUp: () => setze(mitte.x, mitte.y + s, k), ArrowDown: () => setze(mitte.x, mitte.y - s, k), "+": () => zoome(1.6), "-": () => zoome(1 / 1.6) }[e.key];
-    if (tun && !e.metaKey && !e.ctrlKey) { e.preventDefault(); tun(); }
+    const s = 60 / k, tun = { ArrowLeft: () => setze(mitte.x - s, mitte.y, k), ArrowRight: () => setze(mitte.x + s, mitte.y, k), ArrowUp: () => setze(mitte.x, mitte.y + s, k), ArrowDown: () => setze(mitte.x, mitte.y - s, k), "+": () => stufe(1.6), "-": () => stufe(1 / 1.6) }[e.key];
+    if (tun && !e.metaKey && !e.ctrlKey) { e.preventDefault(); verschoben ||= e.key.startsWith("Arrow"); tun(); }
   });
   dunkel.addEventListener("change", zeichne);
   new ResizeObserver(() => {
@@ -194,5 +202,5 @@ export function erstelleZoomkarte(canvas, { land, verzeichnis, hole, waehle, mel
     setze(mitte.x, mitte.y, kleinster() * vorher);
   }).observe(canvas);
 
-  return { zeichne, zoome, zeigeWelt: () => setze(0, 0, 0), zeigeOrt: () => { const o = hole(); setze(o.laenge, o.breite, Math.max(k, 350)); } };
+  return { zeichne, stufe, zeigeWelt: () => { verschoben = false; setze(0, 0, 0); }, zeigeOrt: () => { const o = hole(); verschoben = false; setze(o.laenge, o.breite, Math.max(k, 350)); } };
 }

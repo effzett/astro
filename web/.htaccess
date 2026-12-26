@@ -2,3 +2,9 @@
 AddType text/javascript .mjs
 AddType application/wasm .wasm
 </IfModule>
+# Der Browser fragt jedes Mal nach, ob seine Kopie noch stimmt. Sonst mischt er nach einem Update alte und neue Dateien.
+<IfModule mod_headers.c>
+<FilesMatch "\.(html|css|js|mjs|json|bin|wasm)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
