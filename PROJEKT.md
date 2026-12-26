@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 26.12.2026, Version 0.10.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 26.12.2026, Version 0.10.1 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -66,6 +66,8 @@ Version 0.8.1 (7e15d4f) ebenso geprüft am 26.12.2026, diesmal mit Rechenkern: A
 Version 0.9.0 (8290498) ebenso geprüft am 26.12.2026: Alle 57 Dateien stimmen überein, das Horoskop zeigt beide Bücher.
 
 Version 0.10.0 (ed76a94) ebenso geprüft am 26.12.2026: Alle 58 Dateien stimmen überein. Klick auf Himmelskörper, Abspielen und Drucken laufen (gemeldet vom Einbau).
+
+Version 0.10.1 (a0752f3) ebenso geprüft am 26.12.2026: Alle 58 Dateien stimmen überein. Der Ring um Mars berührt am 26.12.2026 und am 24.11.2029 keinen Namen mehr, auch auf dem Handy (gemeldet vom Einbau).
 
 ## Steckbrief auf der ersten Seite (ab 0.10.0, 26.12.2026)
 
@@ -348,4 +350,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-0.10.1 mit dem freien Ring veröffentlichen und einbauen, den Steckbrief auf dem Handy antippen. Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
+Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
