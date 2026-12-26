@@ -87,7 +87,7 @@ export function deutung(h) {
   liste.push({ titel: "Uranus, Neptun und Pluto", planet: "uranus", text: "Ziehen so langsam, dass die ganze Schulklasse fast dieselben Stände hat. Wer trotzdem anders ist als die anderen, hat das ganz allein geschafft." });
   return liste;
 }
-const imZeichen = (z) => (["in den Zwillingen", "in der Jungfrau", "in der Waage", "in den Fischen"][[2, 5, 6, 11].indexOf(z)] ?? `im ${["Widder", "Stier", "", "Krebs", "Löwen", "", "", "Skorpion", "Schützen", "Steinbock", "Wassermann"][z]}`);
+export const imZeichen = (z) => (["in den Zwillingen", "in der Jungfrau", "in der Waage", "in den Fischen"][[2, 5, 6, 11].indexOf(z)] ?? `im ${["Widder", "Stier", "", "Krebs", "Löwen", "", "", "Skorpion", "Schützen", "Steinbock", "Wassermann"][z]}`);
 export const aspekttext = ({ a, b, art }) => `${a.name} und ${b.name} ${ASPEKT[art.id]}.`;
 export function elementtext(planeten) {
   const zahl = elementzahl(planeten), meist = Math.max(...zahl), fehlt = ELEMENTE.filter((_, i) => !zahl[i]);

@@ -260,3 +260,8 @@ figure:hover > .nur-schirm button, .nur-schirm button:focus-visible { opacity: 1
 @media (max-width: 480px) { .radspalten table { font-size: 13px; } .radspalten th, .radspalten td { padding-left: 6px; } .radspalten td .symbol { display: none; } }
 @media (max-width: 374px) { .radspalten table { font-size: 12px; } }
 .blatt .deutung { columns: 2; column-gap: 26px; margin-top: 0; font-size: 12.5px; } .blatt .deutung > div { margin-bottom: 9px; } .blatt .deutung h3 { font-size: 13px; } .blatt h2 { margin-top: 0; }
+.umschalter { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 0; padding: 0; border: 0; } .umschalter label { display: flex; align-items: center; gap: 6px; font-size: 15px; color: inherit; cursor: pointer; } .umschalter input { width: 16px; height: 16px; margin: 0; accent-color: var(--tinte); }
+.vergleich { margin-top: 12px; } .vergleich section { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 40px; padding: 10px 0; border-top: 1px solid var(--linie); }
+.vergleich h3 { grid-column: 1 / -1; margin: 0; font-size: 16px; } .vergleich p { margin: 0; } .vergleich small { font-size: 13px; color: var(--leise); }
+@media (max-width: 640px) { .vergleich section { grid-template-columns: 1fr; gap: 6px; } }
+.blatt .vergleich { margin-top: 0; font-size: 12px; } .blatt .vergleich section { grid-template-columns: 1fr 1fr; gap: 1px 24px; padding: 5px 0; } .blatt .vergleich h3 { font-size: 12.5px; } .blatt .vergleich small { font-size: 10.5px; }

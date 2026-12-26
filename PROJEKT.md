@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 26.12.2026, Version 0.8.1 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 26.12.2026, Version 0.8.1 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Für 0.9.0 fertig und noch nicht veröffentlicht: klassische Deutungen im Horoskop. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -156,14 +156,19 @@ Rechenzeit in Node: Venus 5000 Jahre 0,4 s; alle Bedeckungen von 100 Jahren welt
 
 ## Stand der sechsten Seite „Horoskop“ (ab 0.8.0, 26.12.2026)
 
-Eine Seite zum Spaß, und das steht auch darauf: Die Stände sind gerechnet, die Deutung ist frei erfunden.
+Gedacht als Seite zum Spaß. Die Stände sind gerechnet; dass sie etwas über Menschen sagen, ist nicht belegt, und das steht auch darauf.
 
 - Eingabe: Geburtstag, Uhrzeit am Ort oder „Uhrzeit unbekannt“, Ort, Häusersystem (Placidus, Koch, Regiomontanus, Porphyrius, gleiche Häuser, ganze Zeichen), auf Wunsch ein Name für das Blatt. Ohne Angaben erscheint das Horoskop des Augenblicks. Zeitraum 2000 v. Chr. bis 3000 n. Chr.
 - Adresse: `horoskop.html#datum=1879-3-14&um=11:30&ort=48.4,9.99&haus=K`. Ohne `um` gilt die Uhrzeit als unbekannt: gerechnet wird für 12 Uhr, ohne Aszendent und Häuser. Der Name steht nicht in der Adresse und wird nirgends gespeichert.
 - Anzeige: Kreis mit Aszendent links, Tabelle der Stände, eigene Texte, Aspekte, dazu das Sternbild nach den Grenzen der IAU. Dort steht die Sonne auch einmal im Schlangenträger.
 - Jenseits der Polarkreise gibt es Placidus und Koch nicht immer; dann rechnet die Seite mit ganzen Zeichen und sagt es.
-- Druckblätter: „Horoskop mit Deutung“ (zwei Seiten) und „Nur der Kreis, groß“.
+- Druckblätter: „Horoskop mit Deutung“ (zum Spaß zwei Seiten, klassisch drei bis vier) und „Nur der Kreis, groß“.
 - Aufbau: `web/js/horoskop.js` rechnet, `horoskopbild.js` zeichnet (Zeichen als eigene Linien, damit sie auf jedem Gerät gleich aussehen), `horoskoptexte.js` deutet, `sternbilder.js` mit `sternbilddaten.js` findet das Sternbild.
+- Deutung (ab 0.9.0): Umschalter „Klassisch, zwei Bücher“ (Vorgabe) und „Zum Spaß“ (`&deutung=spass`). Klassisch stellt zwei gemeinfreie Lehrbücher nebeneinander, immer beide und ohne Auswahl, damit sichtbar wird, wo sie vage bleiben oder sich widersprechen.
+  - Alan Leo (gestorben 1917), The Key to Your Own Nativity, Ausgabe 1920, Internet Archive `dli.ernet.128062`. Max Heindel (gestorben 1919) und Augusta Foss Heindel (gestorben 1949), The Message of the Stars, 1918, Internet Archive `messageofstarses00heiniala`.
+  - `web/js/horoskopklassisch.js`: 164 Einträge von Leo, 317 von Heindel, stark gekürzt und übersetzt. Weggelassen sind Krankheit, Tod, Straftaten und Sexualleben. Heindels Bedingung „gut gestellt“ ist nicht geprüft.
+  - Leo deutet nur Sonne, Mond und Merkur in den Zeichen und Mond, Merkur, Uranus und Neptun in den Häusern einzeln, dazu die Aspekte. Einige Seiten fehlen in der Abschrift. Leere Einträge zeigen „–“, dazu ist nichts erfunden.
+  - Verworfen: Blindtest mit fremden Horoskopen; Sepharial (nur Stichworte); Ebertin (bis Ende 2058 geschützt).
 - Geprüft gegen Skyfield mit DE421 in acht Fällen (`tests/skyfield-horoskop.json`, erzeugt von `werkzeuge/skyfield_horoskop.py`): Aszendent und Himmelsmitte auf 0,003°, Längen auf 0,002°, alle Sternbilder gleich. Beispiel Einstein, 14.3.1879, 11:30 Ortszeit in Ulm: Sonne Fische, Mond Schütze, Aszendent 11° 38′ Krebs.
 - Geprüft in Chromium, auch schmal und dunkel und als PDF. Nicht geprüft: Safari, Firefox.
 
@@ -327,4 +332,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
+`make release VERSION=0.9.0`, danach Einbau auf der Website. Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.

@@ -1,3 +1,4 @@
+import { HEINDEL, klassischerAspekt, klassischerStand, LEO } from "../web/js/horoskopklassisch.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -57,4 +58,21 @@ test("Einstein: 14. März 1879, 11:30 Uhr Ortszeit in Ulm", () => {
   const laenge = 9.99, jd = weltzeit("Europe/Berlin", swe.julday(1879, 3, 14, 11.5, swe.SE_GREG_CAL), laenge), h = horoskop(swe, jd, { breite: 48.4, laenge }, "P");
   assert.ok(Math.abs(jd - swe.julday(1879, 3, 14, 11.5 - laenge / 15, swe.SE_GREG_CAL)) < 1e-6); // vor 1893 gilt die Zeit des Ortes
   assert.deepEqual([ZEICHEN[h.planeten[0].zeichen], ZEICHEN[h.planeten[1].zeichen], ZEICHEN[Math.floor(h.ac / 30)], h.planeten[0].sternbild], ["Fische", "Schütze", "Krebs", "Fische"]);
+});
+test("klassische Deutungen: vollständig aufgebaut, keine Aussagen über Krankheit und Tod", () => {
+  const paare = Object.keys(HEINDEL.aspekte);
+  assert.equal(paare.length, 36);
+  assert.deepEqual(Object.keys(LEO.aspekte).toSorted(), paare.toSorted());
+  for (const buch of [LEO, HEINDEL]) {
+    const texte = [buch.zeichen, buch.haus].flatMap((t) => Object.values(t)).flatMap((z) => { assert.equal(z.length, 12); return z; }).concat(Object.values(buch.aspekte).flatMap((a) => { assert.equal(a.length, 3); return a; }));
+    for (const t of texte) assert.ok(t === "" || (/[.!?]$/.test(t) && t.length > 15 && !/krank(?!en|enh)|tödlich|stirbt|sterben|selbstmord|gefängnis|irrsinn|epilep/i.test(t)), t);
+  }
+  assert.ok(HEINDEL.zeichen.sonne.every(Boolean) && HEINDEL.zeichen.neptun.every(Boolean));
+  const p = { id: "saturn", zeichen: 0, haus: 10 };
+  assert.match(klassischerStand(HEINDEL, p).haus, /Selfmademan/);
+  assert.deepEqual(klassischerStand(LEO, p), { zeichen: "", haus: "" });
+  assert.equal(klassischerStand(HEINDEL, { ...p, haus: null }).haus, "");
+  const quadrat = { a: { id: "sonne" }, b: { id: "saturn" }, art: { id: "quadrat" } };
+  assert.match(klassischerAspekt(HEINDEL, quadrat), /Schlecht|schlecht/);
+  assert.equal(klassischerAspekt(LEO, { ...quadrat, b: { id: "pluto" } }), "");
 });

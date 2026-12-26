@@ -1,4 +1,4 @@
-// Horoskop: Stände im Tierkreis, Aszendent, Häuser und Aspekte. Die Rechnung ist Astronomie, die Deutung (horoskoptexte.js) Spaß.
+// Horoskop: Stände im Tierkreis, Aszendent, Häuser und Aspekte. Die Rechnung ist Astronomie, die Deutung stammt aus alten Büchern (horoskopklassisch.js) oder ist Spaß (horoskoptexte.js).
 import { sternbild } from "./sternbilder.js";
 
 export const ZEICHEN = ["Widder", "Stier", "Zwillinge", "Krebs", "Löwe", "Jungfrau", "Waage", "Skorpion", "Schütze", "Steinbock", "Wassermann", "Fische"];
