@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 26.12.2026, Version 0.8.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Für 0.8.1 fertig und noch nicht veröffentlicht: Berichtigungen, siehe „Fehler nach Updates“. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 26.12.2026, Version 0.8.1 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -60,6 +60,8 @@ Version 0.6.0 (0384789) ebenso geprüft am 25.12.2026: Alle 34 Dateien stimmen �
 Version 0.7.0 (853d12b) ebenso geprüft am 25.12.2026: Alle 36 Dateien stimmen überein. Auf allen fünf Seiten öffnet „Drucken“ die Vorschau, je ein Bericht passt auf eine Seite, auch mit fernem Datum. Der Druckdialog selbst ist dabei nicht geprüft.
 
 Version 0.8.0 (47e6300) ebenso geprüft am 26.12.2026: Alle 47 Dateien stimmen überein. Ab 0.8.1 für diesen Vergleich die Dateien aus dem ZIP nehmen, nicht die aus `web/`, weil das Paket die Version einträgt.
+
+Version 0.8.1 (7e15d4f) ebenso geprüft am 26.12.2026, diesmal mit Rechenkern: Alle 56 Dateien stimmen überein. `Cache-Control: no-cache` kommt bei allen außer den beiden Lizenztexten an, der Server kennt also `mod_headers`.
 
 ## Navigation (angenommen 25.12.2026)
 
@@ -325,4 +327,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-`make release VERSION=0.8.1`, danach Einbau samt `.htaccess` und Prüfung, ob `Cache-Control: no-cache` ankommt. Dann noch einmal auf dem iPhone öffnen; geht es nicht, hilft der Wortlaut der Meldung. Firefox und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
+Auf dem iPhone noch einmal öffnen: Ob 0.8.1 den gemeldeten Fehler dort behebt, ist noch nicht bestätigt. Geht es nicht, hilft der Wortlaut der Meldung. Firefox und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
