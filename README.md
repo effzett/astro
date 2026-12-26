@@ -16,7 +16,7 @@ make test
 
 Die Listen in `web/listen/` sind vorausgerechnet und liegen im Git. Nach Änderungen an der Suche rechnet `make listen` sie neu; das dauert rund zwei Minuten und braucht alle Planetendateien.
 
-Weltkarte, Städte und Zeitzonen in `web/karte/` stammen von Natural Earth und aus der Zeitzonendatenbank der IANA, beide gemeinfrei. `node werkzeuge/karte.mjs` erzeugt sie neu und nennt die Zeitzonen, die es dabei berichtigt hat.
+Karte, Städte und Zeitzonen in `web/karte/` stammen von Natural Earth und aus der Zeitzonendatenbank der IANA, beide gemeinfrei, die rund 174.000 weiteren Orte von [GeoNames](https://www.geonames.org/) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), ausgewählt und teils deutsch benannt. Neu erzeugt werden sie mit `node werkzeuge/karte.mjs` und danach `node werkzeuge/ortsliste.mjs`; beide melden, was sie dabei berichtigt haben.
 
 ## Auf die Website bringen
 
@@ -32,10 +32,10 @@ Weltkarte, Städte und Zeitzonen in `web/karte/` stammen von Natural Earth und a
 |---|---|
 | `web/` | die Seiten, ohne Buildschritt |
 | `web/listen/` | vorausgerechnete Begegnungen, erzeugt von `werkzeuge/listen.mjs` |
-| `web/karte/` | Landumrisse, Städte und Zeitzonen, erzeugt von `werkzeuge/karte.mjs` |
+| `web/karte/` | Landumrisse, Städte und Zeitzonen, erzeugt von `werkzeuge/karte.mjs`; feine Karte und Ortsverzeichnis, erzeugt von `werkzeuge/ortsliste.mjs` |
 | `werkzeuge/` | Skripte hinter den `make`-Zielen |
 | `daten/ephe.sha256` | Prüfsummen der Planetendateien |
-| `tests/` | Tests für Rechnung, Kalender, Listen, Suche, Ortszeit, Himmel, Finsternisse, Durchgänge, Monatstabellen, Horoskop und Zeichnung; `skyfield.json`, `skyfield-finsternisse.json`, `skyfield-durchgaenge.json` und `skyfield-horoskop.json` enthalten unabhängige Vergleichswerte |
+| `tests/` | Tests für Rechnung, Kalender, Listen, Suche, Orte und Karte, Ortszeit, Himmel, Finsternisse, Durchgänge, Monatstabellen, Horoskop und Zeichnung; `skyfield.json`, `skyfield-finsternisse.json`, `skyfield-durchgaenge.json` und `skyfield-horoskop.json` enthalten unabhängige Vergleichswerte |
 | `PROJEKT.md` | Stand, Entscheidungen und Referenzwerte |
 
 ## Lizenz

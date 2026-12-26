@@ -137,6 +137,8 @@ async function rechne(neu, halten = true) {
   const meiner = ++lauf;
   melde();
   try {
+    await ortswahl.bereit(neu);
+    if (meiner !== lauf) return;
     neu.zone = ortswahl.angaben(neu).zone;
     const schluessel = [neu.art, neu.planet, neu.von, neu.bis].join();
     if (gesammelt?.schluessel !== schluessel) {

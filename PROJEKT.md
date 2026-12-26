@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 25.12.2026, Version 0.7.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 26.12.2026, Version 0.7.0 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“ und „Finsternisse“. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Für 0.8.0 fertig und noch nicht veröffentlicht: Seite „Horoskop“, großes Ortsverzeichnis und zoombare Karte. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -93,7 +93,7 @@ Die Adresse der Karte kennt nur ganze Tage. Uhrzeit und Werte stehen deshalb im 
 
 - `himmel.html`: Aufgang, Meridiandurchgang, Untergang und Zeit über dem Horizont für Sonne, Mond und Planeten an einem Kalendertag am Ort; lückenlose Folge von Tag, Dämmerungen und Nacht; Mondphase und die nächsten vier Hauptphasen
 - Drei Bilder: Höhenkurven mit Dämmerung als Hintergrund, Horizontbogen mit Stundenpunkten, Jahresübersicht
-- Ort über Stadtliste (1614 Städte), Weltkarte oder Koordinaten. Vorgabe Hannover. Uhrzeit, Luftdruck, Temperatur und Höhe einstellbar. Zeitraum 2000 v. Chr. bis 3000 n. Chr.
+- Ort über Suche, Karte oder Koordinaten, siehe „Orte und Karte“. Vorgabe Hannover. Uhrzeit, Luftdruck, Temperatur und Höhe einstellbar. Zeitraum 2000 v. Chr. bis 3000 n. Chr.
 - Adresse: `himmel.html#datum=2026-12-25&ort=52.37,9.72`, dazu bei Bedarf `zeit=UT|ort|Europe/Berlin`, `hoehe`, `druck`, `temp`, `zeige=sonne,mond,venus`. Der Planetenstand reicht die Ortsangaben weiter.
 - Zeit: Zonenzeit mit Sommerzeit aus der Datenbank des Browsers (`Intl`). Vor Einführung der Zonenzeit gilt die mittlere Ortszeit des Ortes selbst, nicht die der namensgebenden Stadt. Kalendertage sind am Umstellungstag 23 oder 25 Stunden lang.
 - Zeitzone bei freien Koordinaten: die des nächsten von 7757 bekannten Punkten. Nahe an Grenzen kann sie falsch sein; die Seite nennt sie und lässt sie ändern.
@@ -162,6 +162,21 @@ Eine Seite zum Spaß, und das steht auch darauf: Die Stände sind gerechnet, die
 - Aufbau: `web/js/horoskop.js` rechnet, `horoskopbild.js` zeichnet (Zeichen als eigene Linien, damit sie auf jedem Gerät gleich aussehen), `horoskoptexte.js` deutet, `sternbilder.js` mit `sternbilddaten.js` findet das Sternbild.
 - Geprüft gegen Skyfield mit DE421 in acht Fällen (`tests/skyfield-horoskop.json`, erzeugt von `werkzeuge/skyfield_horoskop.py`): Aszendent und Himmelsmitte auf 0,003°, Längen auf 0,002°, alle Sternbilder gleich. Beispiel Einstein, 14.3.1879, 11:30 Ortszeit in Ulm: Sonne Fische, Mond Schütze, Aszendent 11° 38′ Krebs.
 - Geprüft in Chromium, auch schmal und dunkel und als PDF. Nicht geprüft: Safari, Firefox.
+
+## Orte und Karte (erneuert ab 0.8.0, 26.12.2026)
+
+Anlass: Die Ortswahl war zu grob. Die Koordinaten von Natural Earth weichen bei 29 der 1614 Städte um 10 bis 29 km von GeoNames ab, bei Frauenfeld um 16 km, und kleinere Orte fehlten.
+
+- Ortsfeld mit eigener Vorschlagsliste. Es kennt rund 176.000 Orte: weltweit ab 1000 Einwohnern, in Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg ab 500. Gefunden wird auch ohne Akzente, mit Umschrift („Muenchen“) und mit Teilen („Lehrte, Nied“). Gemeinden ohne gleichnamigen Ort fehlen, etwa die Wedemark; ihre Ortsteile sind da, soweit GeoNames sie führt.
+- Karte zum Hineinzoomen: Rad, Ziehen, zwei Finger, Knöpfe, Pfeiltasten. Größter Maßstab rund 20 km Kartenbreite. Ein Klick auf einen Ort nimmt dessen Koordinaten, sonst die Stelle selbst, je nach Maßstab auf ein bis drei Nachkommastellen.
+- Dateien: `orte.json` (168 KB, 1614 Städte) lädt immer. `alle-orte.bin` (1,5 MB) kommt erst beim Tippen, beim Vergrößern der Karte oder wenn der Ort in der Adresse nicht genau einer der 1614 Städte ist. `feinkarte.bin` (1,1 MB) kommt erst beim Vergrößern. Lassen sie sich nicht laden, geht es mit der Auswahl weiter.
+- Die `.bin`-Dateien sind mit gzip gepacktes JSON. Die Endung verhindert, dass ein Webserver sie selbst auspackt; der Leser käme aber auch damit zurecht.
+- Quelle der Orte: GeoNames, CC BY 4.0. Die Nennung in der Fußzeile von „Himmel am Ort“, „Finsternisse“ und „Horoskop“ muss bleiben. Benutzt wird der feste Stand aus dem PyPI-Paket `geonamescache` 3.0.2, geprüft über die Prüfsumme.
+- Regionsnamen kommen daher, in welcher Fläche von Natural Earth die Orte liegen. Wo das nicht eindeutig ist, steht nur das Land; das betrifft vor allem die Philippinen und die Elfenbeinküste.
+- Zeitzone freier Koordinaten: die des nächsten Ortes. Mit der großen Liste ist das an Grenzen deutlich genauer als vorher. China bleibt einheitlich bei der Pekinger Zeit.
+- Aufbau: `web/js/ortsverzeichnis.js` sucht und findet den nächsten Ort, `web/js/zoomkarte.js` zeichnet, `web/js/ortswahl.js` verbindet beides mit den Feldern. Seiten rufen vor dem Rechnen `ortswahl.bereit(stand)` auf.
+- Verworfen: Kacheln von OpenStreetMap-Servern (fremder Server) und selbst gelagerte Straßenkarten (PMTiles). Brauchbare Zoomstufen wären weltweit viele Gigabyte groß, und für die Rechnung bringt eine Straße nichts.
+- Geprüft in Chromium: Suche mit Tastatur und Maus, Karte an der Datumsgrenze, schmal, dunkel, ohne die großen Dateien. Nicht geprüft: Safari, Firefox, zwei Finger auf einem echten Gerät.
 
 ## Offen
 
@@ -298,4 +313,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-Blick in Safari und Firefox, auch auf die Druckblätter und den Ausdruck. Danach weiter mit den Ideen für später.
+`make release VERSION=0.8.0`, danach Einbau auf der Website: Neu sind `horoskop.html`, mehrere Dateien in `js/` und zwei `.bin`-Dateien in `karte/`. Danach Blick in Safari und Firefox, auch auf Karte, Druckblätter und Ausdruck. Dann weiter mit den Ideen für später.

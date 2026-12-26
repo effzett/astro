@@ -1,7 +1,7 @@
-// Orte auf der Erde: mitgelieferte Städte, nächste Stadt, Schreibweise in der Adresse
-export const VORGABE = { breite: 52.37, laenge: 9.72 }; // Hannover
+// Orte auf der Erde: mitgelieferte Städte und Schreibweise in der Adresse. Suche und nächster Ort: ortsverzeichnis.js
+export const VORGABE = { breite: 52.371, laenge: 9.733 }; // Hannover
 
-const landname = (() => {
+export const landname = (() => {
   const namen = new Intl.DisplayNames(["de"], { type: "region" });
   return (land) => (land ? namen.of(land) : "");
 })();
@@ -10,7 +10,7 @@ const landname = (() => {
 // nahe an Grenzen kann das die des Nachbarlands sein.
 export function deute({ zonen, punkte, orte }) {
   return {
-    orte: orte.map(([name, land, breite, laenge, zone]) => ({ name, breite, laenge, zone: zonen[zone], titel: land ? `${name}, ${landname(land)}` : name })),
+    orte: orte.map(([name, land, breite, laenge, zone, groesse = 60]) => ({ name, groesse, breite, laenge, zone: zonen[zone], titel: land ? `${name}, ${landname(land)}` : name })),
     zoneBei(ort) {
       let zone = 0, km = Infinity;
       for (let i = 0; i < punkte.length; i += 3) {
@@ -34,26 +34,9 @@ export function kilometer(a, b) {
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(s)));
 }
 
-// { stadt, km }: nächste Stadt der Liste; unter 3 km gilt der Ort als diese Stadt
-export function naechsteStadt(orte, ort) {
-  let stadt = orte[0], km = Infinity;
-  for (const o of orte) {
-    const d = kilometer(o, ort);
-    if (d < km) { km = d; stadt = o; }
-  }
-  return { stadt, km };
-}
-
 const zahl = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
 export const koordinaten = ({ breite, laenge }) =>
   `${zahl.format(Math.abs(breite))}° ${breite < 0 ? "S" : "N"}, ${zahl.format(Math.abs(laenge))}° ${laenge < 0 ? "W" : "O"}`;
-
-// Eingabe im Ortsfeld: ganzer Titel, sonst Name, sonst Anfang des Namens. Die Liste ist nach Größe sortiert.
-export function sucheOrt(orte, text) {
-  const t = text.trim().toLocaleLowerCase("de");
-  if (!t) return undefined;
-  return orte.find((o) => o.titel.toLocaleLowerCase("de") === t) ?? orte.find((o) => o.name.toLocaleLowerCase("de") === t) ?? orte.find((o) => o.name.toLocaleLowerCase("de").startsWith(t));
-}
 
 export function liesOrt(text) {
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(text ?? "");

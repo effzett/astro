@@ -75,7 +75,7 @@ async function zeige(neu, ersatz = false) {
       if ($("ergebnis").hidden) $("datum").textContent = datumstext(eph.swe, neu.tag);
       $("angaben").textContent = "Planetendatei wird geladen";
     }
-    await eph.bereitstellen(...spanne);
+    await Promise.all([eph.bereitstellen(...spanne), ortswahl.bereit(neu)]);
     if (meiner !== lauf) return;
     const { zone } = ortswahl.angaben(neu), { laenge, breite } = neu.ort;
     const himmel = erstelleHimmel(eph, ortswahl.beobachter(neu));
@@ -226,8 +226,9 @@ function berichte() {
 // Heutiger Kalendertag am Ort
 const heute = (z) => tagesbeginn(lokal(ortswahl.angaben(z).zone, jdJetzt(), z.ort.laenge));
 
-function ausAdresse() {
+async function ausAdresse() {
   const { datum, ...rest } = lies(location.hash);
+  await ortswahl.bereit(rest); // „heute“ hängt an der Zeitzone
   try {
     return zeige({ ...rest, tag: datum ? jdAusDatum(eph.swe, ...datum) : heute(rest) });
   } catch (fehler) {

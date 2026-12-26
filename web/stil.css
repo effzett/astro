@@ -128,6 +128,14 @@ svg .grad { fill: var(--leise); font-size: 12px; }
 .wahl summary { cursor: pointer; font-size: 14px; }
 .wahl details form { margin-top: 8px; }
 #ort { width: 220px; } #breite, #laenge { width: 106px; } #hoehe, #druck, #temp { width: 116px; } #zeit { width: 260px; }
+.ortsfeld { position: relative; }
+#orte { position: absolute; z-index: 5; top: 100%; left: 0; width: max-content; min-width: 100%; max-width: min(460px, 88vw); max-height: 336px; overflow-y: auto; margin: 2px 0 0; padding: 4px 0; list-style: none; background: var(--feld); border: 1px solid var(--linie); box-shadow: 0 6px 18px #0003; }
+#orte li { padding: 6px 12px; cursor: pointer; font-size: 15px; } #orte li:hover, #orte [aria-selected="true"] { background: var(--tinte); color: var(--papier); }
+.zoomkarte { position: relative; margin-top: 8px; --meer: #cfe0e8; --land: #f4f3ea; --kueste: #7d9bac; --wasser: #8fb3c7; --marke: #c4472d; }
+@media (prefers-color-scheme: dark) { .zoomkarte { --meer: #0c1f2d; --land: #24465c; --kueste: #5f8197; --wasser: #4c7690; --marke: #ff8f70; } }
+.zoomkarte canvas { display: block; width: 100%; aspect-ratio: 2; min-height: 280px; border: 1px solid var(--linie); cursor: crosshair; touch-action: none; }
+.kartenknoepfe { position: absolute; top: 8px; right: 8px; display: grid; gap: 4px; } .kartenknoepfe button { width: 36px; height: 36px; padding: 0; font-size: 20px; line-height: 1; }
+.kartenfuss { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0; font-size: 14px; color: var(--leise); }
 .weltkarte { margin-top: 8px; cursor: crosshair; border: 1px solid var(--linie); }
 .meer { fill: var(--feld); } .landflaeche { fill: var(--linie); } .netz { fill: none; stroke: var(--papier); stroke-width: .4; }
 .marke circle { fill: var(--ocker); stroke: var(--tinte); stroke-width: .8; } .marke path { stroke: var(--tinte); stroke-width: .8; }

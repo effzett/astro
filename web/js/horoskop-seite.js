@@ -78,7 +78,7 @@ async function zeige(neu, ersatz = false) {
     const { jahr } = datumAusJd(eph.swe, neu.tag);
     if (jahr < -1999 || jahr > 3000) throw new RangeError("Diese Seite rechnet von 2000 v. Chr. bis 3000 n. Chr.");
     if (eph.fehlend(neu.tag - 2, neu.tag + 3)) $("angaben").textContent = "Planetendatei wird geladen";
-    await eph.bereitstellen(neu.tag - 2, neu.tag + 3);
+    await Promise.all([eph.bereitstellen(neu.tag - 2, neu.tag + 3), ortswahl.bereit(neu)]);
     if (meiner !== lauf) return;
     const jd = weltzeit(ortswahl.angaben(neu).zone, neu.tag + (neu.um ?? 720) / 1440, neu.ort.laenge);
     h = horoskop(eph.swe, jd, neu.ort, neu.um === null ? null : neu.haus);
@@ -135,8 +135,9 @@ function berichte() {
   }];
 }
 
-function ausAdresse() {
+async function ausAdresse() {
   const { datum, ...rest } = lies(location.hash);
+  await ortswahl.bereit(rest); // „jetzt“ hängt an der Zeitzone
   try {
     return zeige(datum ? { ...rest, tag: jdAusDatum(eph.swe, ...datum) } : jetzt(rest));
   } catch (fehler) {

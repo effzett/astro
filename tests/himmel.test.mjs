@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { ephemeride } from "./hilfe.mjs";
 import { ortsteil } from "../web/js/adresse.js";
 import { AM_HIMMEL, erstelleHimmel, mondphase, naechstePhasen, phasenname, richtungstext, STUFEN } from "../web/js/himmel.js";
-import { deute, koordinaten, liesOrt, naechsteStadt, schreibeOrt, sucheOrt } from "../web/js/orte.js";
+import { deute, koordinaten, liesOrt, schreibeOrt } from "../web/js/orte.js";
 import { dauer, gueltigeZone, tagesgrenzen, uhrzeit, versatz } from "../web/js/ortszeit.js";
 
 const lies = async (pfad) => JSON.parse(await readFile(new URL(pfad, import.meta.url), "utf8"));
@@ -89,13 +89,7 @@ test("Zonenzeit, Ortszeit und Weltzeit", () => {
   assert.equal(dauer(0.75), "18 h 00 min");
   assert.equal(dauer(1 / 48), "30 min");
 });
-test("Orte: suchen, erkennen, schreiben", () => {
-  assert.equal(sucheOrt(orte, "hannover").titel, "Hannover, Deutschland");
-  assert.equal(sucheOrt(orte, "Paris, Frankreich").zone, "Europe/Paris");
-  assert.equal(sucheOrt(orte, "münch").name, "München");
-  assert.equal(sucheOrt(orte, "Entenhausen"), undefined);
-  assert.equal(sucheOrt(orte, "Prag").zone, "Europe/Prague");
-  assert.equal(naechsteStadt(orte, HANNOVER).stadt.name, "Hannover");
+test("Orte: erkennen, schreiben", () => {
   assert.deepEqual(liesOrt("-33.9,151.2"), { breite: -33.9, laenge: 151.2 });
   for (const text of ["", "91,0", "1,181", "a,b", null]) assert.equal(liesOrt(text), null);
   assert.equal(schreibeOrt({ breite: 52.37, laenge: -9.7204 }), "52.37,-9.72");
