@@ -65,6 +65,16 @@ Version 0.8.1 (7e15d4f) ebenso geprüft am 26.12.2026, diesmal mit Rechenkern: A
 
 Version 0.9.0 (8290498) ebenso geprüft am 26.12.2026: Alle 57 Dateien stimmen überein, das Horoskop zeigt beide Bücher.
 
+## Steckbrief auf der ersten Seite (ab 0.10.0, 26.12.2026)
+
+- In der Draufsicht einen Himmelskörper antippen oder anklicken, auf Scheibe oder Name: Er bekommt einen Ring, seine Daten stehen unter dem Bild. Dasselbe geht über ein Auswahlfeld, dort auch für den Mond, der in der Draufsicht fehlt. Ein Tipp auf eine leere Stelle hebt die Auswahl auf.
+- Angaben: Abstand zu Sonne und Erde, Lichtlaufzeit, Tempo auf der Bahn, Umlaufzeit, Durchmesser, Sternbild (Grenzen der IAU), Winkel zur Sonne, recht- oder rückläufig, beleuchteter Teil, Helligkeit, scheinbare Größe. Beim Abspielen laufen sie mit.
+- Der Steckbrief liest nur mit. Datum, Adresse, Trefferliste und Druckblätter ändert er nicht, und die Auswahl steht nicht in der Adresse. Ein Fehler darin hält die Seite nicht auf.
+- Aufbau: `web/js/steckbrief.js` rechnet, `gemeint()` in `web/js/beschriftung.js` entscheidet, was angetippt wurde: Scheibe vor Name vor nächster Scheibe bis 24 Pixel.
+- Geprüft gegen Skyfield mit DE421 (`tests/skyfield-steckbrief.json`, erzeugt von `werkzeuge/skyfield_steckbrief.py`): Abstände, Winkel, beleuchteter Teil und Sternbilder gleich, Helligkeit auf 0,12 mag. Umlaufzeiten gegen die Bewegung in den Daten geprüft.
+- Bedienung geprüft in Chromium mit Maus und nachgestelltem Finger, auch beim Abspielen, schmal und dunkel. In WebKit nur mit Klicks aus einem Skript. Nicht geprüft: Finger auf einem echten Gerät, Firefox.
+- Zurückgestellt (26.12.2026): Planeten ziehen und damit die Zeit verstellen, wegen des Risikos für die Stabilität. Die Vorprüfung ergab: Der Winkel legt das Datum bei allen acht Planeten eindeutig fest, unter 0,1 ms je Schritt. WebKit erlaubt aber nur rund 100 Änderungen der Adresse kurz hintereinander, danach kommt ein Fehler; die Adresse dürfte also erst beim Loslassen wechseln. Auf dem Handy ist 1 Pixel bei Merkur 1,2 Tage, bei Neptun 69 Tage, und meist liegen dort zwei Planeten näher als 22 Pixel beieinander.
+
 ## Navigation (angenommen 25.12.2026)
 
 - Jede Funktion bekommt eine eigene Seite mit eigener Adresse; eine Leiste oben auf allen Seiten verbindet sie: „Planetenstand“, „Konstellationen“, „Datum finden“, „Himmel am Ort“, „Finsternisse“, „Horoskop“.
@@ -331,7 +341,8 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 - Länge der Jahreszeiten über Jahrtausende
 - Erster Morgenaufgang des Sirius und ägyptischer Kalender
 - Marsschleifen, geozentrisch und heliozentrisch nebeneinander
+- Planeten ziehen und damit die Zeit verstellen (zurückgestellt, siehe „Steckbrief“)
 
 ## Nächster Schritt
 
-Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
+0.10.0 mit dem Steckbrief veröffentlichen, einbauen und auf dem Handy antippen. Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.

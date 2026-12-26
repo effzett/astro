@@ -27,6 +27,16 @@ export function verteile(mitten, breiten, gesamt) {
   return x;
 }
 
+// Welcher Körper bei (x, y) gemeint ist: zuerst die Scheibe selbst, dann der Name, dann die nächste Scheibe bis 24 Bildpunkte.
+// ziele: [{ id, x, y, r, name: { x, y, b, h } }], y des Namens in der Mitte der Zeile
+export function gemeint(ziele, x, y) {
+  const nach = ziele.map((z) => ({ z, d: Math.hypot(z.x - x, z.y - y) })).sort((a, b) => a.d - b.d);
+  if (!nach.length) return null;
+  if (nach[0].d <= nach[0].z.r + 2) return nach[0].z.id;
+  const name = ziele.find(({ name: n }) => x >= n.x - 4 && x <= n.x + n.b + 4 && Math.abs(y - n.y) <= n.h / 2 + 4);
+  return name?.id ?? (nach[0].d <= 24 ? nach[0].z.id : null);
+}
+
 // Namen neben Punkte setzen: je Punkt die Lage mit der geringsten Überdeckung.
 // rand: halbe Bildbreite um den Nullpunkt, darüber hinaus darf kein Name reichen.
 export function platziere(punkte, hoehe, rand = Infinity) {

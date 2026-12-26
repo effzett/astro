@@ -7,7 +7,9 @@ import { element, richteDruckEin, tabelle as drucktabelle } from "./druck.js";
 import { liesAdresse, ortsteil, schreibeAdresse } from "./adresse.js";
 import { filtere, gradtext, ladeListe, LISTEN, liesWahl, nachbarn, schreibeWahl, schwelle } from "./listen.js";
 import { zeichneBand, zeichneDraufsicht } from "./ansicht.js";
+import { gemeint } from "./beschriftung.js";
 import { monatstage, wochentag } from "./monat.js";
+import { steckbrief } from "./steckbrief.js";
 import { anzeigestunde } from "./suche.js";
 import { VERSION } from "./version.js";
 
@@ -17,6 +19,7 @@ const grad = zahl(2), ae = zahl(3), tage = zahl(1);
 
 $("version").textContent = VERSION;
 MONATE.forEach((name, i) => $("monat").add(new Option(name, i + 1)));
+for (const k of KOERPER) $("koerper").add(new Option(k.name, k.id));
 // Die Zeilen entstehen einmal; beim Abspielen ändern sich nur die Zahlen, damit die Häkchen klickbar bleiben.
 $("tabelle").innerHTML = KOERPER.map((k) => `<tr><th scope="row"><label><input type="checkbox" value="${k.id}" checked>${k.name}</label></th>` +
   "<td></td>".repeat(4) + "</tr>").join("");
@@ -27,6 +30,7 @@ const ausgeblendet = new Set();
 let eph, jd, staende, laeuft = false, lauf = 0;
 let wahl = null, treffer = null; // Liste, aus der die Karte aufgerufen wurde
 let ort = ""; // Angaben zum Ort aus der Adresse, nur zum Weiterreichen
+let gewaehlt = "", ziele = []; // Himmelskörper des Steckbriefs; Stellen im Bild, die man antippen kann
 let suche = null, beschrieben = NaN; // Suche, aus der sie aufgerufen wurde, und der Tag, zu dem ihr Text gehört
 
 const melde = (text = "") => { $("meldung").textContent = text; };
@@ -34,8 +38,27 @@ const melde = (text = "") => { $("meldung").textContent = text; };
 function zeichne() {
   if (!staende) return;
   const sichtbar = staende.filter(({ k }) => !ausgeblendet.has(k.id));
-  zeichneDraufsicht($("draufsicht"), sichtbar, $("massstab").value);
+  ziele = zeichneDraufsicht($("draufsicht"), sichtbar, $("massstab").value, gewaehlt);
   zeichneBand($("band"), sichtbar);
+}
+
+// Der Steckbrief liest nur mit. Geht dabei etwas schief, bleibt er leer und die Seite läuft weiter.
+function zeigeSteckbrief() {
+  const stand = staende?.find(({ k }) => k.id === gewaehlt);
+  $("steckbrief").hidden = !stand;
+  if (!stand) return;
+  let paare;
+  try {
+    paare = steckbrief(eph, jd, stand, staende[0].geo);
+  } catch {
+    paare = [["Steckbrief", "für dieses Datum nicht verfügbar"]];
+  }
+  $("steckbrief").replaceChildren(...paare.map(([name, wert]) => element("div", {}, element("dt", {}, name), element("dd", {}, wert))));
+}
+function waehleKoerper(id) {
+  gewaehlt = $("koerper").value = id;
+  zeichne();
+  zeigeSteckbrief();
 }
 
 function blendeAus(ids) {
@@ -82,6 +105,7 @@ async function zeige(neu) {
     werte.forEach((wert, j) => { zeilen[i].cells[j + 1].textContent = wert || ""; });
   });
   zeichne();
+  zeigeSteckbrief();
   zeigeBegegnung();
 }
 
@@ -306,6 +330,10 @@ function verdrahte() {
     knopf.addEventListener("click", () => springe(() => plusJahre(eph.swe, tagesbeginn(jd), Number(knopf.dataset.jahre))));
   for (const richtung of ["vorige", "naechste"]) $(richtung).addEventListener("click", () => blaettere(richtung));
   $("massstab").addEventListener("change", zeichne);
+  $("koerper").addEventListener("change", () => waehleKoerper($("koerper").value));
+  const unter = (e) => { const r = $("draufsicht").getBoundingClientRect(); return gemeint(ziele, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); };
+  $("draufsicht").addEventListener("click", (e) => { const id = unter(e); if (id) waehleKoerper(id); });
+  $("draufsicht").addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") $("draufsicht").classList.toggle("treffer", !!unter(e)); });
   const auswahl = (ids) => { blendeAus(ids); merkeAdresse(); };
   $("tabelle").addEventListener("change", () => auswahl(haken.filter((h) => !h.checked).map((h) => h.value)));
   $("alle").addEventListener("change", () => auswahl($("alle").checked ? [] : KOERPER.map((k) => k.id)));

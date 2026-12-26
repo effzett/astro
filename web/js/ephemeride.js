@@ -67,6 +67,16 @@ export async function erstelleEphemeride(initSwe3, quelle) {
     // Ort und Geschwindigkeit für die Bahnlinien, ohne Nutation, die sonst die Geschwindigkeit stört;
     // bei den fernen Planeten um den Schwerpunkt des Sonnensystems
     bahnstand: (jd, k) => rechne(jd, k.nr, swe.SEFLG_TRUEPOS | swe.SEFLG_NONUT | (k.schwerpunkt ? swe.SEFLG_BARYCTR : swe.SEFLG_HELCTR)),
+    // Ort und Geschwindigkeit um die Sonne gegen den festen Sternenhimmel, ohne die Wanderung des Frühlingspunkts
+    umDieSonne2000: (jd, nr) => rechne(jd, nr, swe.SEFLG_HELCTR | swe.SEFLG_TRUEPOS | swe.SEFLG_J2000 | swe.SEFLG_NONUT),
+    // Rektaszension und Deklination für J2000 in Grad, zum Nachschlagen des Sternbilds
+    aequatorial2000: (jd, nr) => [...kern(jd, nr, swe.SEFLG_EQUATORIAL | swe.SEFLG_J2000 | swe.SEFLG_NONUT)].slice(0, 2),
+    // Anblick von der Erde aus: beleuchteter Anteil, Winkel zur Sonne und scheinbare Größe in Grad, Helligkeit in mag
+    erscheinung(jd, nr) {
+      const { retflag, attr, serr } = swe.pheno(jd, nr, swe.SEFLG_SWIEPH);
+      if (retflag < 0) throw new Error(serr);
+      return { beleuchtet: attr[1], winkel: attr[2], groesse: attr[3], helligkeit: attr[4] };
+    },
     // geometrischer Ort von der Sonne aus, gleiches Bezugssystem
     heliozentrisch: (jd, nr) => rechne(jd, nr, swe.SEFLG_HELCTR | swe.SEFLG_TRUEPOS),
   };

@@ -23,9 +23,10 @@ export const MASSSTAEBE = {
   innen: { f: (r) => r / 1.7, max: 1.7 },
 };
 
-export function zeichneDraufsicht(svg, staende, massstab) {
+// gewaehlt: Kennung des Körpers, der einen Ring bekommt. Zurück kommen die Stellen, an denen Scheiben und Namen stehen.
+export function zeichneDraufsicht(svg, staende, massstab, gewaehlt = null) {
   const seite = svg.clientWidth, m = seite / 2;
-  if (!seite) return; // noch nicht im Bild
+  if (!seite) return []; // noch nicht im Bild
   const aussen = m - 30, feld = aussen - 14;
   const { f, max } = MASSSTAEBE[massstab];
   svg.setAttribute("viewBox", `${-m} ${-m} ${seite} ${seite}`);
@@ -68,11 +69,15 @@ export function zeichneDraufsicht(svg, staende, massstab) {
       punkte.push({ k, x: Math.cos(helio.laenge * GRAD) * feld, y: -Math.sin(helio.laenge * GRAD) * feld, rand: true });
     }
   }
-  const namen = platziere(punkte.map((p) => ({ x: p.x, y: p.y, r: p.rand ? 3 : RADIEN[p.k.id], breite: textbreite(p.k.name, svg) })), 15, m);
+  const masse = punkte.map((p) => ({ x: p.x, y: p.y, r: p.rand ? 3 : RADIEN[p.k.id], breite: textbreite(p.k.name, svg) }));
+  const namen = platziere(masse, 15, m);
   for (const p of punkte)
     bild += p.rand ? `<circle class="richtung ${p.k.id}" cx="${n(p.x)}" cy="${n(p.y)}" r="3"/>` : scheibe(p.k, p.x, p.y);
   punkte.forEach((p, i) => { bild += `<text class="name" x="${n(namen[i].x)}" y="${n(namen[i].y)}">${p.k.name}</text>`; });
+  const markiert = punkte.findIndex((p) => p.k.id === gewaehlt);
+  if (markiert >= 0) bild += `<circle class="gewaehlt" cx="${n(masse[markiert].x)}" cy="${n(masse[markiert].y)}" r="${masse[markiert].r + 5}"/>`;
   svg.innerHTML = bild;
+  return masse.map(({ x, y, r, breite }, i) => ({ id: punkte[i].k.id, x, y, r, name: { ...namen[i], b: breite, h: 15 } }));
 }
 
 // Band ±10° um die Ekliptik, wie am Nordhimmel gesehen: Länge wächst nach links.

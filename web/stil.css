@@ -265,3 +265,9 @@ figure:hover > .nur-schirm button, .nur-schirm button:focus-visible { opacity: 1
 .vergleich h3 { grid-column: 1 / -1; margin: 0; font-size: 16px; } .vergleich p { margin: 0; } .vergleich small { font-size: 13px; color: var(--leise); }
 @media (max-width: 640px) { .vergleich section { grid-template-columns: 1fr; gap: 6px; } }
 .blatt .vergleich { margin-top: 0; font-size: 12px; } .blatt .vergleich section { grid-template-columns: 1fr 1fr; gap: 1px 24px; padding: 5px 0; } .blatt .vergleich h3 { font-size: 12.5px; } .blatt .vergleich small { font-size: 10.5px; }
+
+/* Steckbrief unter der Draufsicht. Klicks gelten immer dem ganzen Bild, weil seine Teile beim Abspielen laufend ersetzt werden. */
+#draufsicht * { pointer-events: none; } #draufsicht.treffer { cursor: pointer; } .gewaehlt { fill: none; stroke: var(--ocker); stroke-width: 2.5; }
+.steckbrief { margin-top: 14px; } .steckbrief label { max-width: 320px; }
+.steckbrief dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 28px; margin: 10px 0 0; font-size: 14px; } .steckbrief dl[hidden] { display: none; }
+.steckbrief dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--linie); } .steckbrief dt { color: var(--leise); white-space: nowrap; } .steckbrief dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
