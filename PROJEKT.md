@@ -184,7 +184,7 @@ Anlass: Die Ortswahl war zu grob. Die Koordinaten von Natural Earth weichen bei 
 
 ## Fehler nach Updates (behoben ab 0.8.1, 26.12.2026)
 
-Gemeldet: Auf einem iPhone mit Safari (iOS 27.2.1) lief 0.8.0 nicht. Die Ursache auf diesem Gerät ist noch nicht bestätigt.
+Gemeldet: Auf einem iPhone mit Safari (iOS 27.2.1) lief 0.8.0 nicht. Mit 0.8.1 läuft es dort (gemeldet am 26.12.2026). Das passt zur Ursache unten, beweist sie für dieses Gerät aber nicht.
 
 - Nachgestellt in WebKitGTK 2.52.6: Das Webhosting schickt keine Regeln fürs Zwischenspeichern. WebKit mischte deshalb nach dem Wechsel von 0.7.0 auf 0.8.0 alte und neue Skripte, und „Horoskop“ startete nicht. Mit leerem Zwischenspeicher laufen dort alle sechs Seiten.
 - Abhilfe: Im Paket hängt an jedem eigenen Skript, Stil und Datensatz die Version (`js/orte.js?v=0.8.1`, erzeugt von `werkzeuge/versioniere.mjs`). Die `.htaccess` verlangt mit `Cache-Control: no-cache`, dass der Browser jedes Mal nachfragt; ohne `mod_headers` auf dem Server fällt das weg. Eine schon gespeicherte alte HTML-Seite kann einmalig noch erscheinen, dann mit ihren alten Skripten.
@@ -327,4 +327,4 @@ Zwei neue Seiten, „Himmel am Ort“ und „Finsternisse“, dazu Druckblätter
 
 ## Nächster Schritt
 
-Auf dem iPhone noch einmal öffnen: Ob 0.8.1 den gemeldeten Fehler dort behebt, ist noch nicht bestätigt. Geht es nicht, hilft der Wortlaut der Meldung. Firefox und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
+Firefox, Safari auf dem Mac und der Ausdruck auf Papier sind weiter ungeprüft. Danach die Ideen für später.
