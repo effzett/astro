@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 27.12.2026, Version 0.10.2 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 27.12.2026, Version 0.10.3 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -70,6 +70,8 @@ Version 0.10.0 (ed76a94) ebenso geprüft am 26.12.2026: Alle 58 Dateien stimmen 
 Version 0.10.1 (a0752f3) ebenso geprüft am 26.12.2026: Alle 58 Dateien stimmen überein. Der Ring um Mars berührt am 26.12.2026 und am 24.11.2029 keinen Namen mehr, auch auf dem Handy (gemeldet vom Einbau).
 
 Version 0.10.2 (1d20c4f) beim Einbau geprüft am 27.12.2026: Alle 59 Dateien gleich dem ZIP, alle sechs Seiten ohne Fehlermeldung.
+
+Version 0.10.3 (67ef91f) beim Einbau geprüft am 27.12.2026: Alle 60 Dateien gleich dem ZIP, alle sechs Seiten ohne Fehlermeldung. Ohne `toSorted`, mit und ohne `Object.hasOwn`, bleibt der Hinweis auf allen sechs Seiten stehen.
 
 ## Steckbrief auf der ersten Seite (ab 0.10.0, 26.12.2026)
 
