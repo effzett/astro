@@ -214,6 +214,11 @@ Gemeldet: Auf einem iPhone mit Safari (iOS 27.2.1) lief 0.8.0 nicht. Mit 0.8.1 l
 - Dazu berichtigt: „+“ und „−“ gehen auf den gewählten Ort zu, bis man die Karte selbst verschiebt. Wer keinen Ort genau trifft, aber keine 3 km neben einer der 1614 Städte liegt, bekommt deren Namen statt den eines Stadtteils (52,37, 9,72 ist wieder Hannover). Die Horoskoptabelle wird nicht mehr abgeschnitten; unter 1080 Pixel steht sie unter dem Kreis.
 - WebKit lässt sich in der Cloud-Umgebung doch testen: Ubuntu-Paket `webkit2gtk-driver` mit `Xvfb`. Das ist dieselbe Engine wie in Safari, aber nicht Safari auf dem iPhone; Speichergrenzen und Fingerbedienung zeigt es nicht.
 
+## Alte Browser (27.12.2026)
+
+- Safari vor Version 16 ist ausgeschlossen. Anlass: MacBook von 2013 mit macOS 10.14.6 und Safari 14.1.2. Dort fehlen `await` auf oberster Ebene (5 Skripte), `toSorted`, `findLast`, `at`, `Object.hasOwn` und `DecompressionStream`; der Rechenkern braucht außerdem WebAssembly-Befehle (Bulk Memory, Umwandlung ohne Ausnahme), laut Anleitung ab Safari 15.4.
+- `web/js/start.js` erkennt das und nennt den Ausweg: Auf macOS 10.12 bis 10.14 geht Firefox ESR 115, der alle genannten Funktionen kennt. Dort nicht selbst geprüft.
+
 ## Offen
 
 - Git im verbundenen Ordner braucht in jedem Chat einmal die Löscherlaubnis, weil Git eigene Sperrdateien löscht.
