@@ -1,6 +1,6 @@
 # Astro – Projektstand
 
-Stand: 26.12.2026, Version 0.10.1 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
+Stand: 27.12.2026, Version 0.10.2 läuft unter <https://zenmeister.de/astro/>. Sie enthält den ganzen ersten Umfang und die Seiten „Himmel am Ort“, „Finsternisse“ und „Horoskop“, dazu das große Ortsverzeichnis und die zoombare Karte. Dort stehen auch Durchgänge und Bedeckungen. Alle Seiten haben Druckblätter. Damit ist auch der zweite Umfang gebaut. Diese Datei ist die Übergabe zwischen den Chats: zuerst lesen, bei jeder Entscheidung nachziehen.
 Sie liegt später in einem öffentlichen Repository, deshalb stehen hier keine privaten Angaben und keine Zugangsdaten.
 
 ## Ziel
@@ -68,6 +68,8 @@ Version 0.9.0 (8290498) ebenso geprüft am 26.12.2026: Alle 57 Dateien stimmen �
 Version 0.10.0 (ed76a94) ebenso geprüft am 26.12.2026: Alle 58 Dateien stimmen überein. Klick auf Himmelskörper, Abspielen und Drucken laufen (gemeldet vom Einbau).
 
 Version 0.10.1 (a0752f3) ebenso geprüft am 26.12.2026: Alle 58 Dateien stimmen überein. Der Ring um Mars berührt am 26.12.2026 und am 24.11.2029 keinen Namen mehr, auch auf dem Handy (gemeldet vom Einbau).
+
+Version 0.10.2 (1d20c4f) beim Einbau geprüft am 27.12.2026: Alle 59 Dateien gleich dem ZIP, alle sechs Seiten ohne Fehlermeldung.
 
 ## Steckbrief auf der ersten Seite (ab 0.10.0, 26.12.2026)
 
@@ -218,6 +220,8 @@ Gemeldet: Auf einem iPhone mit Safari (iOS 27.2.1) lief 0.8.0 nicht. Mit 0.8.1 l
 
 - Safari vor Version 16 ist ausgeschlossen. Anlass: MacBook von 2013 mit macOS 10.14.6 und Safari 14.1.2. Dort fehlen `await` auf oberster Ebene (5 Skripte), `toSorted`, `findLast`, `at`, `Object.hasOwn` und `DecompressionStream`; der Rechenkern braucht außerdem WebAssembly-Befehle (Bulk Memory, Umwandlung ohne Ausnahme), laut Anleitung ab Safari 15.4.
 - `web/js/start.js` erkennt das und nennt den Ausweg: Auf macOS 10.12 bis 10.14 geht Firefox ESR 115, der alle genannten Funktionen kennt. Dort nicht selbst geprüft.
+- In 0.10.2 überschrieben vier der sechs Seiten den Hinweis wieder (gemeldet vom Einbau), weil ihre Skripte trotzdem starteten. Ab 0.10.3 ist `web/js/browser.js` der erste Import jedes Seitenskripts und bricht bei zu altem Browser das Laden ab. Die Überschrift heißt dann „Browser zu alt“, die Felder sind gesperrt. Neue Seiten brauchen denselben ersten Import; ein Test prüft das.
+- Nachgestellt in Chromium ohne `toSorted`, ohne `Object.hasOwn` und ohne WebAssembly. Nicht geprüft in einem wirklich alten Browser.
 
 ## Offen
 

@@ -1,3 +1,4 @@
+import {} from "./browser.js";
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { bedingungstext, kurzname, liesSuche, schreibeSuche, werttext } from "./bedingungen.js";
 import { erstelleEphemeride, JD_MAX, JD_MIN, KOERPER } from "./ephemeride.js";

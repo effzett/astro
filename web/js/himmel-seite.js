@@ -1,3 +1,4 @@
+import {} from "./browser.js";
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { schreibeAdresse, liesAdresse } from "./adresse.js";
 import { element, nebeneinander, neuesSvg, richteDruckEin, tabelle } from "./druck.js";

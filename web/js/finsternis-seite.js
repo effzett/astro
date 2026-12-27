@@ -1,4 +1,5 @@
 // Seite „Finsternisse“: Finsternisse von Sonne und Mond, Durchgänge vor der Sonne, Bedeckungen durch den Mond
+import {} from "./browser.js";
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { datenliste, element, richteDruckEin, SEITEN, tabelle } from "./druck.js";
 import { BEDECKBAR, durchgangsgitter, erstelleDurchgang, geozentrisch, mondlicht, sammleDurchgaenge } from "./durchgang.js";

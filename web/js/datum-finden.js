@@ -1,3 +1,4 @@
+import {} from "./browser.js";
 import initSwe3 from "../swe3wasm/swe3wasm.mjs";
 import { schreibeAdresse } from "./adresse.js";
 import { ARTEN, bedingungstext, HOECHSTENS, kurzname, liesSuche, pruefe, schreibeSuche, unbeteiligt, werttext } from "./bedingungen.js";

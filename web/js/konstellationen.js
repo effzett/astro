@@ -1,3 +1,4 @@
+import {} from "./browser.js";
 import { schreibeAdresse } from "./adresse.js";
 import { richteDruckEin, SEITEN, zeichneZeitstrahl } from "./druck.js";
 import { historischesJahr, tagtext } from "./kalender.js";

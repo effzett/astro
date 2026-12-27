@@ -26,17 +26,31 @@ test("ein zu alter Browser bekommt einen Hinweis statt einer Fehlermeldung", asy
   const laufe = (alt) => {
     const meldung = { textContent: "" };
     let fehler;
-    const document = { readyState: "complete", getElementById: (id) => (id === "meldung" ? meldung : { textContent: "" }) };
+    const document = { readyState: "complete", getElementById: (id) => (id === "meldung" ? meldung : { textContent: "" }), querySelector: () => null, querySelectorAll: () => [] };
+    const window = {};
     const feld = alt ? { prototype: {} } : Array;
-    new Function("document", "navigator", "addEventListener", "Array", quelle)(document, { userAgent: "Test" }, (_, f) => { fehler = f; }, feld);
+    new Function("document", "window", "navigator", "addEventListener", "Array", quelle)(document, window, { userAgent: "Test" }, (_, f) => { fehler = f; }, feld);
     const vorher = meldung.textContent;
     fehler({ target: { src: "js/app.js" } });
-    return [vorher, meldung.textContent];
+    return [vorher, meldung.textContent, window.browserZuAlt];
   };
-  const [vorher, nachher] = laufe(true);
+  const [vorher, nachher, gesperrt] = laufe(true);
   assert.match(vorher, /zu alt/);
   assert.equal(nachher, vorher);
-  const [still, meldung] = laufe(false);
+  assert.equal(gesperrt, true);
+  const [still, meldung, frei] = laufe(false);
+  assert.equal(frei, undefined);
   assert.equal(still, "");
   assert.match(meldung, /app\.js/);
+});
+
+test("bei zu altem Browser startet kein Seitenskript", async () => {
+  for (const seite of dateien.filter((d) => /^[^/]+\.html$/.test(d))) {
+    const [, skript] = (await readFile(new URL(seite, web), "utf8")).match(/type="module" src="([^"]+)"/);
+    const [erster] = (await readFile(new URL(skript, web), "utf8")).match(/^import .*$/m);
+    assert.equal(erster, 'import {} from "./browser.js";', skript);
+  }
+  await import("../web/js/browser.js?neu");
+  globalThis.browserZuAlt = true;
+  try { await assert.rejects(import("../web/js/browser.js?alt"), /zu alt/); } finally { delete globalThis.browserZuAlt; }
 });
